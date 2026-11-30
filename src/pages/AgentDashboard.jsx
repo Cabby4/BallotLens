@@ -7,6 +7,27 @@ const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5001/api"
 ).replace(/\/+$/, "");
 
+
+function getTimeGreeting() {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Lagos",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date())
+  );
+
+  if (hour >= 5 && hour < 12) {
+    return "Good morning";
+  }
+
+  if (hour >= 12 && hour < 17) {
+    return "Good afternoon";
+  }
+
+  return "Good evening";
+}
+
 function normaliseStatus(status) {
   return String(status || "submitted")
     .toLowerCase()
@@ -267,7 +288,7 @@ export default function AgentDashboard() {
           </span>
 
           <h1>
-            Good day, {firstName}.
+            {getTimeGreeting()}, {firstName}.
             <br />
             <span>Your work matters.</span>
           </h1>
