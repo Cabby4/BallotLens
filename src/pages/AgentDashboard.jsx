@@ -7,6 +7,31 @@ const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5001/api"
 ).replace(/\/+$/, "");
 
+function normaliseStatus(status) {
+  return String(status || "submitted")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-");
+}
+
+function formatStatus(status) {
+  return String(status || "submitted")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function formatDate(value) {
+  if (!value) return "Date unavailable";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
+
+  return date.toLocaleString();
+}
+
 export default function AgentDashboard() {
   const navigate = useNavigate();
 
@@ -22,6 +47,11 @@ export default function AgentDashboard() {
   const [historyError, setHistoryError] = useState("");
 
   async function loadHistory(token) {
+    if (!token) {
+      navigate("/observer/login", { replace: true });
+      return;
+    }
+
     setHistoryLoading(true);
     setHistoryError("");
 
@@ -65,6 +95,7 @@ export default function AgentDashboard() {
 
     if (!token || !savedUser) {
       navigate("/observer/login", { replace: true });
+      setHistoryLoading(false);
       return;
     }
 
@@ -155,7 +186,6 @@ export default function AgentDashboard() {
       setResultFile(null);
       event.target.reset();
 
-      // Reload the full database history after a successful upload.
       await loadHistory(token);
     } catch (error) {
       setUploadError(
@@ -169,306 +199,543 @@ export default function AgentDashboard() {
   if (!user) {
     return (
       <main className="agent-dashboard-loading">
-        Loading your dashboard...
+        <span className="agent-loading-spinner" aria-hidden="true" />
+        <p>Preparing your agent workspace...</p>
       </main>
     );
   }
 
   const displayName = user.full_name || "Election Agent";
+  const firstName = displayName.trim().split(/\s+/)[0];
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+
+  const agentStatus = String(user.agent_status || "pending").toLowerCase();
+  const isAgentApproved = agentStatus === "approved";
+  const isAccountActive = user.is_active !== false;
+
+  const awaitingReview = submittedSheets.filter((sheet) =>
+    ["submitted", "pending", "under-review", "under_review"].includes(
+      String(sheet.status || "").toLowerCase().replace(/_/g, "-")
+    )
+  ).length;
+
+  const approvedSheets = submittedSheets.filter((sheet) =>
+    ["approved", "verified", "published"].includes(
+      String(sheet.status || "").toLowerCase()
+    )
+  ).length;
+
+  const rejectedSheets = submittedSheets.filter(
+    (sheet) => String(sheet.status || "").toLowerCase() === "rejected"
+  ).length;
 
   return (
     <main className="agent-dashboard">
-      <section className="agent-dashboard-header">
-        <div>
-          <p className="agent-eyebrow">BALLOTLENS INTERNATIONAL</p>
-          <h1>Agent Dashboard</h1>
+      <header className="agent-topbar">
+        <Link to="/" className="agent-brand" aria-label="BallotLens home">
+          <span className="agent-brand-mark">BL</span>
+          <span className="agent-brand-copy">
+            <strong>BallotLens</strong>
+            <small>INTERNATIONAL</small>
+          </span>
+        </Link>
+
+        <nav className="agent-topbar-nav" aria-label="Agent navigation">
+          <Link to="/elections">Elections</Link>
+          <Link to="/results">Published Results</Link>
+          <button
+            type="button"
+            className="agent-logout-button"
+            onClick={handleLogout}
+          >
+            <span aria-hidden="true">↗</span> Log out
+          </button>
+        </nav>
+      </header>
+
+      <section className="agent-hero">
+        <div className="agent-hero-content">
+          <span className="agent-hero-label">
+            <span className="agent-live-dot" />
+            ELECTION OBSERVATION WORKSPACE
+          </span>
+
+          <h1>
+            Good day, {firstName}.
+            <br />
+            <span>Your work matters.</span>
+          </h1>
+
           <p>
-            Welcome back, {displayName}. Manage your election
-            observation activities from one place.
+            Manage your election evidence, submit result sheets, and
+            follow the review process from one secure workspace.
           </p>
+
+          <a href="#agent-upload" className="agent-hero-button">
+            Submit a result sheet <span aria-hidden="true">→</span>
+          </a>
         </div>
 
-        <button
-          type="button"
-          className="agent-logout-button"
-          onClick={handleLogout}
-        >
-          Log out
-        </button>
-      </section>
-
-      <section className="agent-welcome-card">
-        <div className="agent-avatar" aria-hidden="true">
-          {displayName.charAt(0).toUpperCase()}
-        </div>
-
-        <div className="agent-profile-info">
-          <h2>{displayName}</h2>
-          <p>{user.email}</p>
-          <p>
-            {user.organisation_name || "Organisation or party not provided"}
-          </p>
-        </div>
-
-        <div className="agent-account-status">
-          <span className="agent-status-dot" />
-          Account active
-          <small>Agent approval: check with administrator</small>
+        <div className="agent-hero-art" aria-hidden="true">
+          <div className="agent-globe-ring agent-globe-ring-one" />
+          <div className="agent-globe-ring agent-globe-ring-two" />
+          <div className="agent-globe">
+            <span className="agent-globe-line agent-globe-line-one" />
+            <span className="agent-globe-line agent-globe-line-two" />
+            <span className="agent-globe-line agent-globe-line-three" />
+            <span className="agent-globe-line agent-globe-line-four" />
+            <span className="agent-globe-pin">✓</span>
+          </div>
+          <div className="agent-art-caption">
+            <span className="agent-art-check">✓</span>
+            <span>
+              <strong>Evidence first</strong>
+              <small>Transparency through verification</small>
+            </span>
+          </div>
         </div>
       </section>
 
-      <section className="agent-summary-grid">
-        <article className="agent-summary-card">
-          <span className="agent-card-icon">◈</span>
-          <p>Assigned Elections</p>
-          <strong>—</strong>
-          <small>Assignment data not connected yet</small>
-        </article>
+      <section className="agent-profile-card">
+        <div className="agent-profile-main">
+          <div className="agent-avatar">{initials || "EA"}</div>
 
-        <article className="agent-summary-card">
-          <span className="agent-card-icon">▤</span>
-          <p>Submitted Result Sheets</p>
-          <strong>{submittedSheets.length}</strong>
-          <small>Saved submissions for your account</small>
-        </article>
+          <div className="agent-profile-info">
+            <span className="agent-section-kicker">YOUR ACCOUNT</span>
+            <h2>{displayName}</h2>
+            <p>{user.email || "No email provided"}</p>
+            <p>
+              {user.organisation_name ||
+                "Independent agent / organisation not provided"}
+            </p>
+          </div>
+        </div>
 
-        <article className="agent-summary-card">
-          <span className="agent-card-icon">◷</span>
-          <p>Awaiting Review</p>
-          <strong>
-            {
-              submittedSheets.filter((sheet) =>
-                ["submitted", "pending", "under_review"].includes(
-                  String(sheet.status || "").toLowerCase()
-                )
-              ).length
-            }
-          </strong>
-          <small>Submissions awaiting review</small>
-        </article>
-      </section>
+        <div className="agent-profile-status">
+          <span
+            className={`agent-status-pill ${
+              isAgentApproved ? "is-approved" : "is-pending"
+            }`}
+          >
+            <span className="agent-pill-dot" />
+            {isAgentApproved ? "Agent approved" : "Approval pending"}
+          </span>
 
-      <section className="agent-panel agent-upload-panel">
-        <h2>Submit a Result Sheet</h2>
-        <p>
-          Upload a clear image of the result sheet for the correct
-          election and polling unit. Submissions remain subject to review.
-        </p>
-
-        <form className="agent-upload-form" onSubmit={handleUpload}>
-          <label htmlFor="election-id">Election ID</label>
-          <input
-            id="election-id"
-            type="number"
-            min="1"
-            step="1"
-            value={electionId}
-            onChange={(event) => setElectionId(event.target.value)}
-            placeholder="Enter election ID"
-            required
-          />
-
-          <label htmlFor="polling-unit-id">Polling Unit ID</label>
-          <input
-            id="polling-unit-id"
-            type="number"
-            min="1"
-            step="1"
-            value={pollingUnitId}
-            onChange={(event) => setPollingUnitId(event.target.value)}
-            placeholder="Enter polling unit ID"
-            required
-          />
-
-          <label htmlFor="result-sheet-file">Result-sheet image</label>
-          <input
-            id="result-sheet-file"
-            type="file"
-            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-            onChange={(event) =>
-              setResultFile(event.target.files?.[0] || null)
-            }
-            required
-          />
-
-          <small className="agent-upload-help">
-            JPG, PNG or WEBP. Maximum file size: 5 MB.
+          <small>
+            {isAgentApproved
+              ? "Your agent account has been approved."
+              : "Contact an administrator if you need an update."}
           </small>
 
-          {uploadError && (
-            <p className="agent-upload-error" role="alert">
-              {uploadError}
-            </p>
+          {!isAccountActive && (
+            <small className="agent-account-warning">
+              Your account is marked inactive.
+            </small>
           )}
+        </div>
+      </section>
 
-          {uploadMessage && (
-            <p className="agent-upload-success" role="status">
-              {uploadMessage}
-            </p>
-          )}
+      <section className="agent-stats-section" aria-label="Submission statistics">
+        <div className="agent-section-heading">
+          <div>
+            <span className="agent-section-kicker">YOUR ACTIVITY</span>
+            <h2>Submission overview</h2>
+          </div>
+          <span className="agent-data-label">
+            <span className="agent-data-dot" />
+            Based on your records
+          </span>
+        </div>
 
-          <button
-            type="submit"
-            className="agent-primary-link agent-upload-button"
-            disabled={uploading}
-          >
-            {uploading ? "Submitting..." : "Submit for Review"}
-          </button>
-        </form>
+        <div className="agent-summary-grid">
+          <article className="agent-summary-card stat-total">
+            <div className="agent-stat-top">
+              <span className="agent-card-icon">▤</span>
+              <span className="agent-stat-index">01</span>
+            </div>
+            <p>Total submissions</p>
+            <strong>{submittedSheets.length}</strong>
+            <small>Result sheets in your history</small>
+          </article>
+
+          <article className="agent-summary-card stat-pending">
+            <div className="agent-stat-top">
+              <span className="agent-card-icon">◷</span>
+              <span className="agent-stat-index">02</span>
+            </div>
+            <p>Awaiting review</p>
+            <strong>{awaitingReview}</strong>
+            <small>Submitted or under review</small>
+          </article>
+
+          <article className="agent-summary-card stat-approved">
+            <div className="agent-stat-top">
+              <span className="agent-card-icon">✓</span>
+              <span className="agent-stat-index">03</span>
+            </div>
+            <p>Approved / verified</p>
+            <strong>{approvedSheets}</strong>
+            <small>Approved, verified, or published</small>
+          </article>
+
+          <article className="agent-summary-card stat-rejected">
+            <div className="agent-stat-top">
+              <span className="agent-card-icon">!</span>
+              <span className="agent-stat-index">04</span>
+            </div>
+            <p>Rejected</p>
+            <strong>{rejectedSheets}</strong>
+            <small>Submissions requiring attention</small>
+          </article>
+        </div>
       </section>
 
       <section className="agent-dashboard-content">
-        <div className="agent-panel">
-          <div className="agent-history-heading">
-            <div>
-              <h2>Recent Submissions</h2>
-              <p>
-                Your saved result sheets and their current review status.
-              </p>
+        <div className="agent-main-column">
+          <section
+            className="agent-panel agent-upload-panel"
+            id="agent-upload"
+          >
+            <div className="agent-panel-title-row">
+              <div className="agent-panel-icon">↑</div>
+              <div>
+                <span className="agent-section-kicker">CONTRIBUTE EVIDENCE</span>
+                <h2>Submit a result sheet</h2>
+                <p>
+                  Upload a clear image and identify the election and
+                  polling unit for review.
+                </p>
+              </div>
             </div>
 
-            <span className="agent-history-count">
-              {submittedSheets.length} total
-            </span>
-          </div>
+            {!isAgentApproved && (
+              <div className="agent-notice agent-notice-warning" role="status">
+                <strong>Approval required</strong>
+                <p>
+                  Your account must be approved before you can submit
+                  result sheets. You can still review your existing
+                  submission history below.
+                </p>
+              </div>
+            )}
 
-          {historyLoading ? (
-            <div className="agent-empty-state">
-              <p>Loading your submission history...</p>
-            </div>
-          ) : historyError ? (
-            <div className="agent-empty-state">
-              <h3>Unable to load submissions</h3>
-              <p className="agent-upload-error">{historyError}</p>
+            <form className="agent-upload-form" onSubmit={handleUpload}>
+              <div className="agent-form-grid">
+                <div className="agent-form-field">
+                  <label htmlFor="election-id">Election ID</label>
+                  <input
+                    id="election-id"
+                    name="election_id"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={electionId}
+                    onChange={(event) => setElectionId(event.target.value)}
+                    placeholder="e.g. 2"
+                    required
+                  />
+                  <small>Enter the ID of the relevant election.</small>
+                </div>
+
+                <div className="agent-form-field">
+                  <label htmlFor="polling-unit-id">Polling unit ID</label>
+                  <input
+                    id="polling-unit-id"
+                    name="polling_unit_id"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={pollingUnitId}
+                    onChange={(event) =>
+                      setPollingUnitId(event.target.value)
+                    }
+                    placeholder="e.g. 2"
+                    required
+                  />
+                  <small>Use the correct polling unit ID.</small>
+                </div>
+              </div>
+
+              <div className="agent-form-field">
+                <label htmlFor="result-sheet-file">Result-sheet image</label>
+
+                <label
+                  className={`agent-file-dropzone ${
+                    resultFile ? "has-file" : ""
+                  }`}
+                  htmlFor="result-sheet-file"
+                >
+                  <span className="agent-file-icon" aria-hidden="true">
+                    {resultFile ? "✓" : "↑"}
+                  </span>
+                  <span className="agent-file-copy">
+                    <strong>
+                      {resultFile ? resultFile.name : "Choose an image to upload"}
+                    </strong>
+                    <small>
+                      {resultFile
+                        ? `${(resultFile.size / (1024 * 1024)).toFixed(2)} MB`
+                        : "Click to browse files on your device"}
+                    </small>
+                  </span>
+                  <span className="agent-browse-button">Browse files</span>
+                  <input
+                    id="result-sheet-file"
+                    name="resultSheet"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    onChange={(event) =>
+                      setResultFile(event.target.files?.[0] || null)
+                    }
+                    required
+                  />
+                </label>
+
+                <small className="agent-upload-help">
+                  Accepted formats: JPG, PNG, WEBP. Maximum file size: 5 MB.
+                </small>
+              </div>
+
+              {uploadError && (
+                <div className="agent-notice agent-notice-error" role="alert">
+                  <strong>Submission failed</strong>
+                  <p>{uploadError}</p>
+                </div>
+              )}
+
+              {uploadMessage && (
+                <div className="agent-notice agent-notice-success" role="status">
+                  <strong>Submission update</strong>
+                  <p>{uploadMessage}</p>
+                </div>
+              )}
 
               <button
-                type="button"
-                className="agent-primary-link"
-                onClick={() =>
-                  loadHistory(localStorage.getItem("ballotLensToken"))
-                }
+                type="submit"
+                className="agent-primary-button agent-upload-button"
+                disabled={uploading}
               >
-                Try Again
+                {uploading ? "Submitting result sheet..." : "Submit for review"}
+                {!uploading && <span aria-hidden="true"> →</span>}
               </button>
+
+              <p className="agent-form-footnote">
+                <span aria-hidden="true">ⓘ</span>
+                Every submission is subject to review. Uploading does not
+                automatically publish election results.
+              </p>
+            </form>
+          </section>
+
+          <section className="agent-panel agent-history-panel">
+            <div className="agent-history-heading">
+              <div>
+                <span className="agent-section-kicker">TRACK YOUR EVIDENCE</span>
+                <h2>Recent submissions</h2>
+                <p>Review your uploads and see the latest available status.</p>
+              </div>
+
+              <span className="agent-history-count">
+                {submittedSheets.length} total
+              </span>
             </div>
-          ) : submittedSheets.length === 0 ? (
-            <div className="agent-empty-state">
-              <span aria-hidden="true">▤</span>
-              <h3>No submissions yet</h3>
-              <p>Your submitted result sheets will appear here.</p>
-            </div>
-          ) : (
-            <div className="agent-submission-list">
-              {submittedSheets.map((sheet) => (
-                <article
-                  className="agent-submission-item"
-                  key={sheet.id}
+
+            {historyLoading ? (
+              <div className="agent-empty-state">
+                <span className="agent-loading-spinner" aria-hidden="true" />
+                <p>Loading your submission history...</p>
+              </div>
+            ) : historyError ? (
+              <div className="agent-empty-state">
+                <span className="agent-empty-icon">!</span>
+                <h3>We couldn't load your submissions</h3>
+                <p>{historyError}</p>
+                <button
+                  type="button"
+                  className="agent-primary-button"
+                  onClick={() =>
+                    loadHistory(localStorage.getItem("ballotLensToken"))
+                  }
                 >
-                  <div className="agent-submission-details">
-                    <strong>
-                      {sheet.original_filename || `Result sheet #${sheet.id}`}
-                    </strong>
+                  Try again
+                </button>
+              </div>
+            ) : submittedSheets.length === 0 ? (
+              <div className="agent-empty-state">
+                <span className="agent-empty-icon">▤</span>
+                <h3>No submissions yet</h3>
+                <p>
+                  Once you submit a result sheet, it will appear here with
+                  its review status and any available reviewer feedback.
+                </p>
+                <a href="#agent-upload" className="agent-secondary-button">
+                  Make your first submission
+                </a>
+              </div>
+            ) : (
+              <div className="agent-submission-list">
+                {submittedSheets.map((sheet) => (
+                  <article className="agent-submission-item" key={sheet.id}>
+                    <div className="agent-submission-file-icon">▤</div>
 
-                    <p>
-                      {sheet.election_name || `Election #${sheet.election_id}`}
-                    </p>
+                    <div className="agent-submission-details">
+                      <strong className="agent-submission-title">
+                        {sheet.original_filename ||
+                          `Result sheet #${sheet.id}`}
+                      </strong>
 
-                    <p>
-                      {sheet.polling_unit_name ||
-                        `Polling Unit #${sheet.polling_unit_id}`}
-                      {sheet.polling_unit_code
-                        ? ` (${sheet.polling_unit_code})`
-                        : ""}
-                    </p>
-
-                    {sheet.state_name && (
                       <p>
-                        {sheet.state_name}
-                        {sheet.lga_name ? ` · ${sheet.lga_name}` : ""}
+                        <span className="agent-detail-label">Election</span>
+                        {sheet.election_name ||
+                          `Election #${sheet.election_id}`}
                       </p>
-                    )}
 
-                    <small>
-                      Submitted:{" "}
-                      {sheet.uploaded_at
-                        ? new Date(sheet.uploaded_at).toLocaleString()
-                        : "Date unavailable"}
-                    </small>
-
-                    {sheet.reviewer_notes && (
-                      <p className="agent-reviewer-notes">
-                        <strong>Reviewer feedback:</strong>{" "}
-                        {sheet.reviewer_notes}
+                      <p>
+                        <span className="agent-detail-label">Polling unit</span>
+                        {sheet.polling_unit_name ||
+                          `Polling Unit #${sheet.polling_unit_id}`}
+                        {sheet.polling_unit_code
+                          ? ` (${sheet.polling_unit_code})`
+                          : ""}
                       </p>
-                    )}
-                  </div>
 
-                  <span
-                    className={`agent-submission-status status-${String(
-                      sheet.status || "submitted"
-                    )
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, "-")}`}
-                  >
-                    {String(sheet.status || "submitted").replace(/_/g, " ")}
-                  </span>
-                </article>
-              ))}
-            </div>
-          )}
+                      {(sheet.state_name || sheet.lga_name) && (
+                        <p>
+                          <span className="agent-detail-label">Location</span>
+                          {[sheet.lga_name, sheet.state_name]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </p>
+                      )}
+
+                      <small className="agent-submission-date">
+                        Submitted {formatDate(sheet.uploaded_at)}
+                      </small>
+
+                      {sheet.reviewer_notes && (
+                        <div className="agent-reviewer-notes">
+                          <strong>Reviewer feedback</strong>
+                          <p>{sheet.reviewer_notes}</p>
+                        </div>
+                      )}
+                    </div>
+
+                    <span
+                      className={`agent-submission-status status-${normaliseStatus(
+                        sheet.status
+                      )}`}
+                    >
+                      {formatStatus(sheet.status)}
+                    </span>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
 
-        <aside className="agent-panel agent-quick-links">
-          <h2>Quick Links</h2>
+        <aside className="agent-sidebar">
+          <section className="agent-panel agent-quick-links">
+            <span className="agent-section-kicker">EXPLORE BALLOTLENS</span>
+            <h2>Quick links</h2>
 
-          <Link to="/elections">
-            <span>Explore Elections</span>
-            <span>→</span>
-          </Link>
+            <Link to="/elections">
+              <span className="agent-link-icon">◎</span>
+              <span className="agent-link-copy">
+                <strong>Explore elections</strong>
+                <small>Browse election information</small>
+              </span>
+              <span className="agent-link-arrow">→</span>
+            </Link>
 
-          <Link to="/results">
-            <span>View Published Results</span>
-            <span>→</span>
-          </Link>
+            <Link to="/results">
+              <span className="agent-link-icon">▤</span>
+              <span className="agent-link-copy">
+                <strong>Published results</strong>
+                <small>View available results</small>
+              </span>
+              <span className="agent-link-arrow">→</span>
+            </Link>
 
-          <Link to="/evidence">
-            <span>View Evidence</span>
-            <span>→</span>
-          </Link>
+            <Link to="/evidence">
+              <span className="agent-link-icon">◇</span>
+              <span className="agent-link-copy">
+                <strong>Evidence centre</strong>
+                <small>Understand the evidence</small>
+              </span>
+              <span className="agent-link-arrow">→</span>
+            </Link>
 
-          <div className="agent-security-note">
-            <strong>Evidence integrity</strong>
+            <Link to="/methodology">
+              <span className="agent-link-icon">≡</span>
+              <span className="agent-link-copy">
+                <strong>Our methodology</strong>
+                <small>How verification works</small>
+              </span>
+              <span className="agent-link-arrow">→</span>
+            </Link>
+          </section>
+
+          <section className="agent-integrity-card">
+            <div className="agent-integrity-symbol">✓</div>
+            <span className="agent-section-kicker">OUR COMMITMENT</span>
+            <h3>Evidence before conclusions.</h3>
             <p>
-              Uploaded result sheets are not automatically verified or
-              published. An authorised review process is required.
+              BallotLens supports election transparency through documented
+              evidence, independent review, and accountable reporting.
             </p>
-          </div>
+            <Link to="/about">
+              Learn about BallotLens <span aria-hidden="true">→</span>
+            </Link>
+          </section>
+
+          <section className="agent-panel agent-account-panel">
+            <span className="agent-section-kicker">ACCOUNT DETAILS</span>
+            <h2>Your profile</h2>
+
+            <div className="agent-account-row">
+              <span>Role</span>
+              <strong>{user.role || "observer"}</strong>
+            </div>
+
+            <div className="agent-account-row">
+              <span>Organisation</span>
+              <strong>
+                {user.organisation_name || "Not provided"}
+              </strong>
+            </div>
+
+            <div className="agent-account-row">
+              <span>Phone</span>
+              <strong>{user.phone_number || "Not provided"}</strong>
+            </div>
+
+            <div className="agent-account-row">
+              <span>Email</span>
+              <strong>{user.email || "Not provided"}</strong>
+            </div>
+
+            <div className="agent-account-row">
+              <span>Account status</span>
+              <strong className={isAccountActive ? "account-active" : "account-inactive"}>
+                {isAccountActive ? "Active" : "Inactive"}
+              </strong>
+            </div>
+          </section>
         </aside>
       </section>
 
-      <section className="agent-profile-footer">
-        <h2>Account Information</h2>
-
-        <div>
-          <span>Account role</span>
-          <strong>{user.role || "observer"}</strong>
-        </div>
-
-        <div>
-          <span>Organisation / party</span>
-          <strong>{user.organisation_name || "Not provided"}</strong>
-        </div>
-
-        <div>
-          <span>Phone number</span>
-          <strong>{user.phone_number || "Not provided"}</strong>
-        </div>
-
-        <div>
-          <span>Email</span>
-          <strong>{user.email}</strong>
-        </div>
-      </section>
+      <footer className="agent-dashboard-footer">
+        <span>© {new Date().getFullYear()} BallotLens International</span>
+        <span>Elections. Evidence. Accountability.</span>
+        <Link to="/methodology">Review methodology</Link>
+      </footer>
     </main>
   );
 }
