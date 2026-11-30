@@ -18,6 +18,7 @@ export default function ObserverSignup() {
     password: "",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -76,20 +77,20 @@ export default function ObserverSignup() {
         );
       }
 
-      // Keep the existing token storage behavior.
       localStorage.setItem("ballotLensToken", data.token);
 
       setSuccess(
-        data.message || "Your observer account was created successfully."
+        data.message ||
+          "Your agent account was created successfully."
       );
 
-      // Continue to the existing login page.
       setTimeout(() => {
         navigate("/observer/login", { replace: true });
       }, 1200);
     } catch (err) {
       setError(
-        err.message || "Unable to connect to the server. Please try again."
+        err.message ||
+          "Unable to connect to the server. Please try again."
       );
     } finally {
       setLoading(false);
@@ -119,7 +120,10 @@ export default function ObserverSignup() {
           election result sheets for independent review.
         </p>
 
-        <form className="observer-auth-form" onSubmit={handleSubmit}>
+        <form
+          className="observer-auth-form"
+          onSubmit={handleSubmit}
+        >
           <label htmlFor="agent-name">Full name</label>
           <input
             id="agent-name"
@@ -174,18 +178,56 @@ export default function ObserverSignup() {
           />
 
           <label htmlFor="agent-password">Password</label>
-          <input
-            id="agent-password"
-            name="password"
-            type="password"
-            placeholder="Create a password (minimum 10 characters)"
-            autoComplete="new-password"
-            minLength={10}
-            maxLength={72}
-            value={formData.password}
-            onChange={handleChange}
-            required
-          />
+
+          <div className="observer-auth-password-container">
+            <input
+              id="agent-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Create a password (minimum 10 characters)"
+              autoComplete="new-password"
+              minLength={10}
+              maxLength={72}
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+
+            <button
+              type="button"
+              className="observer-auth-password-toggle"
+              onClick={() =>
+                setShowPassword((visible) => !visible)
+              }
+              aria-label={
+                showPassword ? "Hide password" : "Show password"
+              }
+              aria-pressed={showPassword}
+              title={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M3 3l18 18" />
+                  <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                  <path d="M9.9 5.2A11 11 0 0112 5c5 0 8.5 4.1 10 7-.6 1.2-1.5 2.5-2.7 3.6" />
+                  <path d="M6.2 6.2C4.2 7.5 2.7 9.5 2 12c1.5 2.9 5 7 10 7 1.2 0 2.3-.2 3.3-.6" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              )}
+            </button>
+          </div>
 
           {error && (
             <p className="observer-auth-notice" role="alert">
