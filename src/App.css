@@ -1,0 +1,37 @@
+
+/* Prevent horizontal dragging across BallotLens */
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+body {
+  position: relative;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Keep dashboard content within the mobile screen */
+.agent-dashboard {
+  width: 100%;
+  max-width: 1240px;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.agent-dashboard * {
+  box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+  .agent-dashboard {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
