@@ -1700,3 +1700,97 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* MOBILE FIX: Agent dashboard profile card */
+@media (max-width: 760px) {
+  .agent-welcome-card {
+    display: grid !important;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .agent-avatar {
+    width: 72px;
+    min-width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .agent-profile-info {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: none;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .agent-profile-info h1,
+  .agent-profile-info h2,
+  .agent-profile-info h3 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    white-space: normal;
+  }
+
+  .agent-profile-info p {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    white-space: normal;
+  }
+
+  .agent-account-status {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    align-self: start;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    position: static;
+    margin: 0;
+  }
+
+  .agent-profile-footer {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .agent-profile-footer > *,
+  .agent-profile-footer strong,
+  .agent-profile-footer span {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+}
+
+@media (max-width: 420px) {
+  .agent-welcome-card {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px;
+  }
+
+  .agent-avatar {
+    width: 56px;
+    min-width: 56px;
+    height: 56px;
+  }
+}
