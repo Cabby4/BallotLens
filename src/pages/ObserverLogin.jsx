@@ -45,10 +45,8 @@ export default function ObserverLogin() {
         );
       }
 
-      // Save the authentication token.
       localStorage.setItem("ballotLensToken", data.token);
 
-      // Save the user profile when available.
       if (data.user) {
         localStorage.setItem(
           "ballotLensUser",
@@ -56,7 +54,6 @@ export default function ObserverLogin() {
         );
       }
 
-      // Navigate to the Agent Dashboard.
       navigate("/agent/dashboard", { replace: true });
     } catch (err) {
       setError(
@@ -135,7 +132,6 @@ export default function ObserverLogin() {
               title={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (
-                // Eye with a slash: password is visible.
                 <svg
                   viewBox="0 0 24 24"
                   aria-hidden="true"
@@ -147,7 +143,6 @@ export default function ObserverLogin() {
                   <path d="M6.2 6.2C4.2 7.5 2.7 9.5 2 12c1.5 2.9 5 7 10 7 1.2 0 2.3-.2 3.3-.6" />
                 </svg>
               ) : (
-                // Open eye: password is hidden.
                 <svg
                   viewBox="0 0 24 24"
                   aria-hidden="true"
@@ -174,6 +169,12 @@ export default function ObserverLogin() {
             {loading ? "Signing in..." : "Log In"}
             {!loading && <span aria-hidden="true"> →</span>}
           </button>
+
+          <div className="observer-auth-forgot-below">
+            <Link to="/forgot-password">
+              Forgot password?
+            </Link>
+          </div>
         </form>
 
         <p className="observer-auth-switch">

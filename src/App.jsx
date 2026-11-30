@@ -4,16 +4,22 @@ import "./App.css";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import ScrollToHash from "./components/ScrollToHash";
+
 import Home from "./pages/Home";
 import Elections from "./pages/Elections";
 import Evidence from "./pages/Evidence";
 import Methodology from "./pages/Methodology";
 import About from "./pages/About";
+import Results from "./pages/Results";
+
 import ObserverSignup from "./pages/ObserverSignup";
 import ObserverLogin from "./pages/ObserverLogin";
-import ScrollToHash from "./components/ScrollToHash";
-import Results from "./pages/Results";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+
 import AgentDashboard from "./pages/AgentDashboard";
+
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
 import AdminResultSheets from "./pages/AdminResultSheets";
@@ -30,6 +36,7 @@ export default function App() {
       <Header />
 
       <Routes>
+        {/* Public Pages */}
         <Route path="/" element={<Home />} />
         <Route path="/elections" element={<Elections />} />
         <Route path="/evidence" element={<Evidence />} />
@@ -47,53 +54,56 @@ export default function App() {
           element={<ObserverLogin />}
         />
 
+        {/* Password Reset */}
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
+
         {/* Agent Dashboard */}
         <Route
           path="/agent/dashboard"
           element={<AgentDashboard />}
         />
-        {/* Admin Dashboard */}
+
+        {/* Admin Pages */}
         <Route
           path="/admin/dashboard"
           element={<AdminDashboard />}
         />
-        {/* Admin Login */}
         <Route
           path="/admin/login"
           element={<AdminLogin />}
         />
-        {/* Admin Result Sheets */}
         <Route
           path="/admin/result-sheets"
           element={<AdminResultSheets />}
         />
-
-        {/* Admin Agent Management */}
         <Route
           path="/admin/agents"
           element={<AdminAgents />}
         />
-        {/* Admin Elections */}
         <Route
           path="/admin/elections"
           element={<AdminElections />}
         />
-        {/* Admin Polling Units */}
         <Route
           path="/admin/polling-units"
           element={<AdminPollingUnits />}
         />
-        {/* Admin Candidates */}
         <Route
           path="/admin/candidates"
           element={<AdminCandidates />}
         />
-        {/* Admin Published Results */}
         <Route
           path="/admin/results"
           element={<AdminPublishedResults />}
         />
-        </Routes>
+      </Routes>
 
       <Footer />
     </BrowserRouter>

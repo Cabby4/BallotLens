@@ -140,3 +140,20 @@
 .observer-auth-password-toggle:active {
   transform: translateY(-50%) scale(0.96);
 }
+
+.observer-auth-forgot-below {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.observer-auth-forgot-below a {
+  color: #193b61;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.observer-auth-forgot-below a:hover {
+  text-decoration: underline;
+}
