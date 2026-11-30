@@ -9,7 +9,7 @@ const navigation = [
   { label: "Evidence", to: "/evidence" },
   { label: "Methodology", to: "/methodology" },
   { label: "About", to: "/about" },
-  { label: "Live Results", to: "/results" }
+  { label: "Live Results", to: "/results" },
 ];
 
 export default function Header() {
@@ -29,7 +29,7 @@ export default function Header() {
         >
           <img
             src="/ballotlens-international-logo.png"
-            alt="BallotLens International — Elections. Evidence. Accountability."
+            alt="BallotLens International - Elections. Evidence. Accountability."
             className="header-logo"
           />
         </Link>
@@ -70,6 +70,25 @@ export default function Header() {
             </NavLink>
           ))}
 
+          {/* Agent registration */}
+          <Link
+            className="nav-link"
+            to="/observer/signup"
+            onClick={closeMenu}
+          >
+            Agent Sign Up
+          </Link>
+
+          {/* Existing agent login */}
+          <Link
+            className="nav-link"
+            to="/observer/login"
+            onClick={closeMenu}
+          >
+            Agent Login
+          </Link>
+
+          {/* Existing primary CTA */}
           <Link
             className="nav-cta"
             to="/elections"

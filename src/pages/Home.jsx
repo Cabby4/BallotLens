@@ -2,8 +2,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-
-
 function NigeriaElectionCountdown() {
   const electionDate = new Date("2027-01-16T00:00:00+01:00").getTime();
 
@@ -50,9 +48,7 @@ function NigeriaElectionCountdown() {
             to election day.
           </h2>
 
-          <p>
-            Saturday, 16 January 2027
-          </p>
+          <p>Saturday, 16 January 2027</p>
         </div>
 
         <div className="bl-countdown-content">
@@ -248,7 +244,52 @@ export default function Home() {
 
         <div className="bl-hero-bottom-line" />
       </section>
+
+      {/* NIGERIA ELECTION COUNTDOWN */}
       <NigeriaElectionCountdown />
+
+      {/* POLLING AGENT REGISTRATION */}
+      <section className="bl-agent-join-section">
+        <div className="bl-container">
+          <div className="bl-agent-join-card">
+            <div className="bl-agent-join-copy">
+              <span className="bl-section-label">
+                JOIN THE OBSERVATION NETWORK
+              </span>
+
+              <h2>
+                Register as a
+                <br />
+                <span>Polling Agent.</span>
+              </h2>
+
+              <p>
+                Are you an election observer or polling agent? Join
+                BallotLens to support transparent elections through
+                evidence-based reporting and independent observation.
+                Create an account to get started, or log in if you
+                already have one.
+              </p>
+            </div>
+
+            <div className="bl-agent-join-actions">
+              <Link
+                to="/observer/login"
+                className="bl-btn bl-btn-outline"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/observer/signup"
+                className="bl-btn bl-btn-gold"
+              >
+                Sign Up <span>→</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* INTRODUCTION */}
       <section className="bl-intro-section">

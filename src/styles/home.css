@@ -971,3 +971,94 @@
     background: #edf2f8;
   }
 }
+
+
+/* Polling Agent Registration Section */
+
+.bl-agent-join-section {
+  padding: 55px 0;
+  background: #f4f6fa;
+}
+
+.bl-agent-join-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 42px;
+  border: 1px solid #e1e7ef;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 18px 45px rgba(7, 26, 53, 0.07);
+}
+
+.bl-agent-join-copy {
+  max-width: 680px;
+}
+
+.bl-agent-join-copy h2 {
+  margin: 16px 0;
+  color: #071a35;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.bl-agent-join-copy h2 span {
+  color: #a77d28;
+}
+
+.bl-agent-join-copy p {
+  max-width: 620px;
+  margin: 0;
+  color: #59677b;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.bl-agent-join-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.bl-agent-join-actions .bl-btn-outline {
+  border-color: #071a35;
+  color: #071a35;
+}
+
+.bl-agent-join-actions .bl-btn-outline:hover {
+  background: #071a35;
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .bl-agent-join-card {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 32px;
+  }
+}
+
+@media (max-width: 600px) {
+  .bl-agent-join-section {
+    padding: 35px 0;
+  }
+
+  .bl-agent-join-card {
+    padding: 24px;
+  }
+
+  .bl-agent-join-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bl-agent-join-actions .bl-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
