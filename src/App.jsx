@@ -17,6 +17,11 @@ import AgentDashboard from "./pages/AgentDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
 import AdminResultSheets from "./pages/AdminResultSheets";
+import AdminAgents from "./pages/AdminAgents";
+import AdminElections from "./pages/AdminElections";
+import AdminPollingUnits from "./pages/AdminPollingUnits";
+import AdminCandidates from "./pages/AdminCandidates";
+import AdminPublishedResults from "./pages/AdminPublishedResults";
 
 export default function App() {
   return (
@@ -62,7 +67,33 @@ export default function App() {
           path="/admin/result-sheets"
           element={<AdminResultSheets />}
         />
-      </Routes>
+
+        {/* Admin Agent Management */}
+        <Route
+          path="/admin/agents"
+          element={<AdminAgents />}
+        />
+        {/* Admin Elections */}
+        <Route
+          path="/admin/elections"
+          element={<AdminElections />}
+        />
+        {/* Admin Polling Units */}
+        <Route
+          path="/admin/polling-units"
+          element={<AdminPollingUnits />}
+        />
+        {/* Admin Candidates */}
+        <Route
+          path="/admin/candidates"
+          element={<AdminCandidates />}
+        />
+        {/* Admin Published Results */}
+        <Route
+          path="/admin/results"
+          element={<AdminPublishedResults />}
+        />
+        </Routes>
 
       <Footer />
     </BrowserRouter>

@@ -14,3 +14,10 @@
 @import "./styles/result.css";
 @import "./styles/agent-dashboard.css";
 @import "./styles/admin-login.css";
+@import "./styles/admin-dashboard.css";
+@import "./styles/admin-result-sheets.css";
+@import "./styles/admin-agents.css";
+@import "./styles/admin-elections.css";
+@import "./styles/admin-polling-units.css";
+@import "./styles/admin-candidates.css";
+@import "./styles/admin-published-results.css";

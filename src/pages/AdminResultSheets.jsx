@@ -237,19 +237,19 @@ export default function AdminResultSheets() {
 
   const handleApprove = (sheet) => {
     const confirmed = window.confirm(
-      `Approve result sheet #${sheet.id}?\n\nOnly approve after the evidence has been properly inspected and verified.`
-    );
+    `Verify result sheet #${sheet.id}?\n\nOnly verify after the evidence has been properly inspected. This will not publish the results.`
+  );
 
     if (!confirmed) return;
 
     const notes = window.prompt(
-      "Enter review notes (optional):",
+      "Enter verification notes (optional):",
       "Evidence reviewed by administrator."
     );
 
     if (notes === null) return;
 
-    reviewResultSheet(sheet.id, "approved", notes);
+    reviewResultSheet(sheet.id, "verified", notes);
   };
 
   const handleReject = (sheet) => {
@@ -434,10 +434,8 @@ export default function AdminResultSheets() {
             >
               <option value="all">All statuses</option>
               <option value="submitted">Submitted</option>
-              <option value="pending">Pending</option>
               <option value="under_review">Under review</option>
               <option value="verified">Verified</option>
-              <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
               <option value="published">Published</option>
             </select>
