@@ -82,3 +82,61 @@
     @apply mr-2 text-[#18794e];
   }
 }
+
+
+/* Password field and eye visibility toggle */
+.observer-auth-password-container {
+  position: relative;
+  width: 100%;
+}
+
+.observer-auth-password-container input {
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 52px;
+}
+
+.observer-auth-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.observer-auth-password-toggle:hover {
+  background-color: #f1f5f9;
+  color: #b58b35;
+}
+
+.observer-auth-password-toggle:focus-visible {
+  outline: 2px solid #b58b35;
+  outline-offset: 2px;
+}
+
+.observer-auth-password-toggle svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.observer-auth-password-toggle:active {
+  transform: translateY(-50%) scale(0.96);
+}
