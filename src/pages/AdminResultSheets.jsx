@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/admin-dashboard.css";
@@ -6,28 +5,77 @@ import "../styles/admin-result-sheets.css";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5001/api"
-).replace(/\/$/, "");
+).replace(/\/+$/, "");
+
+const buttonStyle = {
+  padding: "8px 12px",
+  border: "none",
+  borderRadius: "6px",
+  cursor: "pointer",
+  color: "#fff",
+};
+
+const greenButton = {
+  ...buttonStyle,
+  background: "#176534",
+};
+
+const redButton = {
+  ...buttonStyle,
+  background: "#b42318",
+};
+
+const neutralButton = {
+  ...buttonStyle,
+  background: "#fff",
+  color: "#1e293b",
+  border: "1px solid #cbd5e1",
+};
+
+function formatDate(date) {
+  if (!date) return "Not available";
+
+  const parsed = new Date(date);
+
+  return Number.isNaN(parsed.getTime())
+    ? "Not available"
+    : parsed.toLocaleString();
+}
 
 export default function AdminResultSheets() {
   const navigate = useNavigate();
 
   const [sheets, setSheets] = useState([]);
+  const [pollingUnits, setPollingUnits] = useState([]);
+
   const [loading, setLoading] = useState(true);
+  const [pollingUnitsLoading, setPollingUnitsLoading] = useState(true);
+
   const [error, setError] = useState("");
-  const [filter, setFilter] = useState("all");
-  const [reviewingId, setReviewingId] = useState(null);
+  const [pollingUnitsError, setPollingUnitsError] = useState("");
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
 
-  // Evidence preview state
+  const [filter, setFilter] = useState("all");
+  const [reviewingId, setReviewingId] = useState(null);
+  const [pollingUnitActionId, setPollingUnitActionId] = useState(null);
+
   const [previewSheet, setPreviewSheet] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
   const [previewingId, setPreviewingId] = useState(null);
 
+  const getToken = () => localStorage.getItem("ballotLensToken");
+
+  const handleUnauthorized = () => {
+    localStorage.removeItem("ballotLensToken");
+    localStorage.removeItem("ballotLensUser");
+    navigate("/admin/login", { replace: true });
+  };
+
   const loadSheets = useCallback(async () => {
-    const token = localStorage.getItem("ballotLensToken");
+    const token = getToken();
     const savedUser = localStorage.getItem("ballotLensUser");
 
     if (!token || !savedUser) {
@@ -58,34 +106,92 @@ export default function AdminResultSheets() {
       const data = await response.json();
 
       if (response.status === 401) {
-        localStorage.removeItem("ballotLensToken");
-        localStorage.removeItem("ballotLensUser");
-        navigate("/admin/login", { replace: true });
+        handleUnauthorized();
         return;
       }
 
       if (!response.ok) {
         throw new Error(
-          data.message ||
-            "Unable to load result-sheet submissions."
+          data.message || "Unable to load result-sheet submissions."
         );
       }
 
       setSheets(
-        data.resultSheets || data.sheets || data.results || []
+        data.resultSheets ||
+          data.sheets ||
+          data.results ||
+          []
       );
     } catch (err) {
-      setError(err.message || "Unable to load submissions.");
+      setError(err.message || "Unable to load result sheets.");
     } finally {
       setLoading(false);
     }
   }, [navigate]);
 
+  const loadPollingUnits = useCallback(async () => {
+    const token = getToken();
+    const savedUser = localStorage.getItem("ballotLensUser");
+
+    if (!token || !savedUser) {
+      navigate("/admin/login", { replace: true });
+      return;
+    }
+
+    try {
+      const user = JSON.parse(savedUser);
+
+      if (user.role !== "admin") {
+        navigate("/observer/login", { replace: true });
+        return;
+      }
+
+      setPollingUnitsLoading(true);
+      setPollingUnitsError("");
+
+      const response = await fetch(
+        `${API_URL}/result-sheets/admin/polling-units`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to load pending polling units."
+        );
+      }
+
+      setPollingUnits(
+        data.pollingUnits ||
+          data.polling_units ||
+          data.units ||
+          data.results ||
+          []
+      );
+    } catch (err) {
+      setPollingUnitsError(
+        err.message || "Unable to load pending polling units."
+      );
+    } finally {
+      setPollingUnitsLoading(false);
+    }
+  }, [navigate]);
+
   useEffect(() => {
     loadSheets();
-  }, [loadSheets]);
+    loadPollingUnits();
+  }, [loadSheets, loadPollingUnits]);
 
-  // Release temporary browser image URLs when replaced or unmounted.
   useEffect(() => {
     return () => {
       if (previewUrl) {
@@ -94,9 +200,122 @@ export default function AdminResultSheets() {
     };
   }, [previewUrl]);
 
-  // Fetch evidence through the authenticated backend endpoint.
+  // Review a polling unit.
+  const reviewPollingUnit = async (
+    unit,
+    status,
+    reviewerNotes = ""
+  ) => {
+    const token = getToken();
+
+    if (!token) {
+      navigate("/admin/login", { replace: true });
+      return;
+    }
+
+    setPollingUnitActionId(unit.id);
+    setActionError("");
+    setActionSuccess("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/result-sheets/admin/polling-units/${unit.id}/review`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            status,
+            reviewer_notes: reviewerNotes.trim(),
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || `Unable to ${status} this polling unit.`
+        );
+      }
+
+      setActionSuccess(
+        data.message || `Polling unit ${status} successfully.`
+      );
+
+      await Promise.all([
+        loadPollingUnits(),
+        loadSheets(),
+      ]);
+    } catch (err) {
+      setActionError(
+        err.message || "Unable to review this polling unit."
+      );
+    } finally {
+      setPollingUnitActionId(null);
+    }
+  };
+
+  const handleApprovePollingUnit = (unit) => {
+    const name =
+      unit.polling_unit_name ||
+      unit.name ||
+      `Polling unit #${unit.id}`;
+
+    const confirmed = window.confirm(
+      `Verify polling unit "${name}"?\n\nConfirm the official polling-unit code and location against a reliable source before approving.`
+    );
+
+    if (!confirmed) return;
+
+    const notes = window.prompt(
+      "Enter verification notes (optional):",
+      "Official polling-unit details checked."
+    );
+
+    if (notes === null) return;
+
+    reviewPollingUnit(unit, "verified", notes);
+  };
+
+  const handleRejectPollingUnit = (unit) => {
+    const name =
+      unit.polling_unit_name ||
+      unit.name ||
+      `Polling unit #${unit.id}`;
+
+    const reason = window.prompt(
+      `Enter the reason for rejecting "${name}":`
+    );
+
+    if (reason === null) return;
+
+    if (!reason.trim()) {
+      setActionError(
+        "A rejection reason is required before rejecting a polling unit."
+      );
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Reject this polling unit?\n\nReason: ${reason.trim()}`
+    );
+
+    if (!confirmed) return;
+
+    reviewPollingUnit(unit, "rejected", reason.trim());
+  };
+
+  // Securely load evidence using the authenticated API endpoint.
   const handleViewEvidence = async (sheet) => {
-    const token = localStorage.getItem("ballotLensToken");
+    const token = getToken();
 
     if (!token) {
       navigate("/admin/login", { replace: true });
@@ -120,9 +339,7 @@ export default function AdminResultSheets() {
       );
 
       if (response.status === 401) {
-        localStorage.removeItem("ballotLensToken");
-        localStorage.removeItem("ballotLensUser");
-        navigate("/admin/login", { replace: true });
+        handleUnauthorized();
         return;
       }
 
@@ -133,13 +350,14 @@ export default function AdminResultSheets() {
           const data = await response.json();
           message = data.message || message;
         } catch {
-          // The server may return a non-JSON error response.
+          // The server may return a non-JSON error.
         }
 
         throw new Error(message);
       }
 
-      const contentType = response.headers.get("content-type") || "";
+      const contentType =
+        response.headers.get("content-type") || "";
 
       if (!contentType.startsWith("image/")) {
         throw new Error(
@@ -168,12 +386,13 @@ export default function AdminResultSheets() {
     setPreviewLoading(false);
   };
 
+  // Review an existing result sheet.
   const reviewResultSheet = async (
     sheetId,
     status,
     reviewerNotes = ""
   ) => {
-    const token = localStorage.getItem("ballotLensToken");
+    const token = getToken();
 
     if (!token) {
       navigate("/admin/login", { replace: true });
@@ -203,9 +422,7 @@ export default function AdminResultSheets() {
       const data = await response.json();
 
       if (response.status === 401) {
-        localStorage.removeItem("ballotLensToken");
-        localStorage.removeItem("ballotLensUser");
-        navigate("/admin/login", { replace: true });
+        handleUnauthorized();
         return;
       }
 
@@ -216,7 +433,9 @@ export default function AdminResultSheets() {
 
         throw new Error(
           `${data.message || "Unable to review this result sheet."}${
-            debugInfo ? `\n\nDatabase details:\n${debugInfo}` : ""
+            debugInfo
+              ? `\n\nDatabase details:\n${debugInfo}`
+              : ""
           }`
         );
       }
@@ -237,8 +456,8 @@ export default function AdminResultSheets() {
 
   const handleApprove = (sheet) => {
     const confirmed = window.confirm(
-    `Verify result sheet #${sheet.id}?\n\nOnly verify after the evidence has been properly inspected. This will not publish the results.`
-  );
+      `Verify result sheet #${sheet.id}?\n\nOnly verify after inspecting the evidence. This will not publish the results.`
+    );
 
     if (!confirmed) return;
 
@@ -292,6 +511,17 @@ export default function AdminResultSheets() {
     ["submitted", "pending", "under_review"].includes(
       String(status || "").toLowerCase()
     );
+
+  const pendingSheetCount = sheets.filter((sheet) =>
+    ["submitted", "pending"].includes(
+      String(sheet.status || "").toLowerCase()
+    )
+  ).length;
+
+  const publishedCount = sheets.filter(
+    (sheet) =>
+      String(sheet.status || "").toLowerCase() === "published"
+  ).length;
 
   return (
     <div className="admin-dashboard">
@@ -368,6 +598,235 @@ export default function AdminResultSheets() {
           </button>
         </header>
 
+        {/* Shared action messages */}
+        {actionSuccess && (
+          <div
+            className="admin-sheets-success"
+            role="status"
+            style={{
+              margin: "16px 0",
+              padding: "12px 16px",
+              borderRadius: "8px",
+              background: "#e8f7ed",
+              color: "#176534",
+            }}
+          >
+            {actionSuccess}
+          </div>
+        )}
+
+        {actionError && (
+          <div
+            className="admin-sheets-error"
+            role="alert"
+            style={{ margin: "16px 0" }}
+          >
+            <p style={{ whiteSpace: "pre-wrap" }}>{actionError}</p>
+            <button
+              type="button"
+              onClick={() => setActionError("")}
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* Pending polling-unit review */}
+        <section
+          className="admin-sheets-panel"
+          style={{ marginBottom: "28px" }}
+        >
+          <div
+            className="admin-sheets-toolbar"
+            style={{
+              padding: "20px",
+              display: "flex",
+              justifyContent: "space-between",
+              gap: "16px",
+              flexWrap: "wrap",
+            }}
+          >
+            <div>
+              <h2>Pending Polling Units</h2>
+              <p>
+                Verify the official polling-unit details before
+                allowing associated result sheets to be published.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="admin-refresh-button"
+              onClick={loadPollingUnits}
+              disabled={
+                pollingUnitsLoading ||
+                pollingUnitActionId !== null
+              }
+            >
+              {pollingUnitsLoading ? "Loading..." : "↻ Refresh"}
+            </button>
+          </div>
+
+          {pollingUnitsError && (
+            <div
+              className="admin-sheets-error"
+              role="alert"
+              style={{ margin: "16px" }}
+            >
+              <p>{pollingUnitsError}</p>
+              <button type="button" onClick={loadPollingUnits}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          {pollingUnitsLoading ? (
+            <div className="admin-sheets-empty">
+              Loading pending polling units...
+            </div>
+          ) : pollingUnitsError ? null : pollingUnits.length === 0 ? (
+            <div className="admin-sheets-empty">
+              <span>✓</span>
+              <h3>No pending polling units</h3>
+              <p>
+                Newly submitted polling units will appear here
+                for administrative verification.
+              </p>
+            </div>
+          ) : (
+            <div className="admin-sheets-table-wrap">
+              <table className="admin-sheets-table">
+                <thead>
+                  <tr>
+                    <th>Polling Unit</th>
+                    <th>Election</th>
+                    <th>Location</th>
+                    <th>Submitted By</th>
+                    <th>Submitted</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {pollingUnits.map((unit) => {
+                    const isProcessing =
+                      pollingUnitActionId === unit.id;
+
+                    const unitName =
+                      unit.polling_unit_name ||
+                      unit.name ||
+                      `Polling unit #${unit.id}`;
+
+                    const unitCode =
+                      unit.polling_unit_code ||
+                      unit.polling_unit_id ||
+                      unit.code ||
+                      "Code unavailable";
+
+                    const location = [
+                      unit.ward_name,
+                      unit.lga_name,
+                      unit.state_name,
+                    ]
+                      .filter(Boolean)
+                      .join(", ");
+
+                    return (
+                      <tr key={unit.id}>
+                        <td>
+                          <strong>{unitName}</strong>
+                          <small>
+                            Official code: {unitCode}
+                          </small>
+                          <small>Record #{unit.id}</small>
+                        </td>
+
+                        <td>
+                          {unit.election_name ||
+                            `Election #${unit.election_id}`}
+                        </td>
+
+                        <td>
+                          {location || "Location unavailable"}
+                        </td>
+
+                        <td>
+                          {unit.submitted_by_name ||
+                            unit.agent_name ||
+                            unit.full_name ||
+                            (unit.submitted_by
+                              ? `Agent #${unit.submitted_by}`
+                              : "Not available")}
+                        </td>
+
+                        <td>
+                          {formatDate(
+                            unit.created_at ||
+                              unit.submitted_at
+                          )}
+                        </td>
+
+                        <td>
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: "8px",
+                              flexWrap: "wrap",
+                              alignItems: "center",
+                            }}
+                          >
+                            <button
+                              type="button"
+                              style={greenButton}
+                              disabled={
+                                isProcessing ||
+                                pollingUnitActionId !== null
+                              }
+                              onClick={() =>
+                                handleApprovePollingUnit(unit)
+                              }
+                            >
+                              {isProcessing
+                                ? "Processing..."
+                                : "Approve"}
+                            </button>
+
+                            <button
+                              type="button"
+                              style={redButton}
+                              disabled={
+                                isProcessing ||
+                                pollingUnitActionId !== null
+                              }
+                              onClick={() =>
+                                handleRejectPollingUnit(unit)
+                              }
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <p
+            style={{
+              padding: "0 20px 18px",
+              color: "#64748b",
+              fontSize: "13px",
+            }}
+          >
+            Approval verifies the polling-unit record. It does not
+            independently verify or publish the associated result sheet.
+          </p>
+        </section>
+
+        {/* Result-sheet overview */}
         <section className="admin-sheets-intro">
           <div>
             <h2>Submitted Evidence</h2>
@@ -395,31 +854,16 @@ export default function AdminResultSheets() {
 
           <div>
             <span>Submitted / pending</span>
-            <strong>
-              {
-                sheets.filter((sheet) =>
-                  ["submitted", "pending"].includes(
-                    String(sheet.status || "").toLowerCase()
-                  )
-                ).length
-              }
-            </strong>
+            <strong>{pendingSheetCount}</strong>
           </div>
 
           <div>
             <span>Published</span>
-            <strong>
-              {
-                sheets.filter(
-                  (sheet) =>
-                    String(sheet.status || "").toLowerCase() ===
-                    "published"
-                ).length
-              }
-            </strong>
+            <strong>{publishedCount}</strong>
           </div>
         </section>
 
+        {/* Result-sheet table */}
         <section className="admin-sheets-panel">
           <div className="admin-sheets-toolbar">
             <div>
@@ -434,44 +878,14 @@ export default function AdminResultSheets() {
             >
               <option value="all">All statuses</option>
               <option value="submitted">Submitted</option>
+              <option value="pending">Pending</option>
               <option value="under_review">Under review</option>
               <option value="verified">Verified</option>
+              <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
               <option value="published">Published</option>
             </select>
           </div>
-
-          {actionSuccess && (
-            <div
-              className="admin-sheets-success"
-              role="status"
-              style={{
-                margin: "16px 0",
-                padding: "12px 16px",
-                borderRadius: "8px",
-                background: "#e8f7ed",
-                color: "#176534",
-              }}
-            >
-              {actionSuccess}
-            </div>
-          )}
-
-          {actionError && (
-            <div
-              className="admin-sheets-error"
-              role="alert"
-              style={{ margin: "16px 0" }}
-            >
-              <p style={{ whiteSpace: "pre-wrap" }}>{actionError}</p>
-              <button
-                type="button"
-                onClick={() => setActionError("")}
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
 
           {error && (
             <div className="admin-sheets-error" role="alert">
@@ -503,10 +917,10 @@ export default function AdminResultSheets() {
                     <tr>
                       <th>Submission</th>
                       <th>Election</th>
-                      <th>Polling unit</th>
+                      <th>Polling Unit</th>
                       <th>Submitted</th>
                       <th>Status</th>
-                      <th>Review actions</th>
+                      <th>Review Actions</th>
                     </tr>
                   </thead>
 
@@ -538,6 +952,7 @@ export default function AdminResultSheets() {
                             </strong>
                             <small>
                               {[
+                                sheet.ward_name,
                                 sheet.lga_name,
                                 sheet.state_name,
                               ]
@@ -546,13 +961,7 @@ export default function AdminResultSheets() {
                             </small>
                           </td>
 
-                          <td>
-                            {sheet.uploaded_at
-                              ? new Date(
-                                  sheet.uploaded_at
-                                ).toLocaleString()
-                              : "Not available"}
-                          </td>
+                          <td>{formatDate(sheet.uploaded_at)}</td>
 
                           <td>
                             <span className={statusClass(sheet.status)}>
@@ -573,24 +982,14 @@ export default function AdminResultSheets() {
                             >
                               <button
                                 type="button"
+                                style={neutralButton}
                                 disabled={
                                   previewLoading ||
                                   reviewingId !== null
                                 }
-                                onClick={() => handleViewEvidence(sheet)}
-                                style={{
-                                  padding: "8px 12px",
-                                  border: "1px solid #cbd5e1",
-                                  borderRadius: "6px",
-                                  background: "#fff",
-                                  color: "#1e293b",
-                                  cursor: "pointer",
-                                  opacity:
-                                    previewLoading ||
-                                    reviewingId !== null
-                                      ? 0.6
-                                      : 1,
-                                }}
+                                onClick={() =>
+                                  handleViewEvidence(sheet)
+                                }
                               >
                                 {previewingId === sheet.id
                                   ? "Loading evidence..."
@@ -601,42 +1000,28 @@ export default function AdminResultSheets() {
                                 <>
                                   <button
                                     type="button"
+                                    style={greenButton}
                                     disabled={
                                       reviewingId !== null ||
                                       loading ||
                                       previewLoading
                                     }
                                     onClick={() => handleApprove(sheet)}
-                                    style={{
-                                      padding: "8px 12px",
-                                      border: "none",
-                                      borderRadius: "6px",
-                                      background: "#176534",
-                                      color: "#fff",
-                                      cursor: "pointer",
-                                    }}
                                   >
                                     {isReviewing
                                       ? "Processing..."
-                                      : "Approve"}
+                                      : "Verify"}
                                   </button>
 
                                   <button
                                     type="button"
+                                    style={redButton}
                                     disabled={
                                       reviewingId !== null ||
                                       loading ||
                                       previewLoading
                                     }
                                     onClick={() => handleReject(sheet)}
-                                    style={{
-                                      padding: "8px 12px",
-                                      border: "none",
-                                      borderRadius: "6px",
-                                      background: "#b42318",
-                                      color: "#fff",
-                                      cursor: "pointer",
-                                    }}
                                   >
                                     Reject
                                   </button>
@@ -658,12 +1043,13 @@ export default function AdminResultSheets() {
 
         <p className="admin-sheets-footnote">
           A submitted sheet is evidence for review, not a verified
-          election result. Approval alone does not publish a result.
-          Evidence must be inspected and verified before publication.
+          election result. Evidence must be inspected and verified
+          before publication. A polling unit must also be verified
+          before its result sheet can be published.
         </p>
       </main>
 
-      {/* Evidence preview modal */}
+      {/* Secure evidence preview modal */}
       {previewSheet && (
         <div
           role="presentation"
@@ -719,6 +1105,7 @@ export default function AdminResultSheets() {
                 >
                   Result Sheet Evidence
                 </h2>
+
                 <p style={{ margin: 0, overflowWrap: "anywhere" }}>
                   {previewSheet.original_filename ||
                     `Result sheet #${previewSheet.id}`}
@@ -768,17 +1155,11 @@ export default function AdminResultSheets() {
               >
                 <strong>Evidence could not be loaded.</strong>
                 <p>{previewError}</p>
+
                 <button
                   type="button"
                   onClick={() => handleViewEvidence(previewSheet)}
-                  style={{
-                    padding: "8px 12px",
-                    border: "none",
-                    borderRadius: "6px",
-                    background: "#991b1b",
-                    color: "#fff",
-                    cursor: "pointer",
-                  }}
+                  style={redButton}
                 >
                   Try again
                 </button>

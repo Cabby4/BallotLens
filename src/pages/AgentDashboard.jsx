@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/agent-dashboard.css";
 
@@ -7,6 +6,13 @@ const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5001/api"
 ).replace(/\/+$/, "");
 
+const ALLOWED_FILE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 function getTimeGreeting() {
   const hour = Number(
@@ -17,13 +23,8 @@ function getTimeGreeting() {
     }).format(new Date())
   );
 
-  if (hour >= 5 && hour < 12) {
-    return "Good morning";
-  }
-
-  if (hour >= 12 && hour < 17) {
-    return "Good afternoon";
-  }
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 17) return "Good afternoon";
 
   return "Good evening";
 }
@@ -53,62 +54,140 @@ function formatDate(value) {
   return date.toLocaleString();
 }
 
+async function readResponse(response) {
+  const data = await response.json().catch(() => ({}));
+
+  if (response.status === 401) {
+    localStorage.removeItem("ballotLensToken");
+    localStorage.removeItem("ballotLensUser");
+
+    throw new Error("SESSION_EXPIRED");
+  }
+
+  if (!response.ok || data.success === false) {
+    throw new Error(
+      data.message || "The request could not be completed."
+    );
+  }
+
+  return data;
+}
+
 export default function AgentDashboard() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
+
+  const [elections, setElections] = useState([]);
+  const [electionsLoading, setElectionsLoading] = useState(true);
+  const [electionsError, setElectionsError] = useState("");
+
   const [electionId, setElectionId] = useState("");
-  const [pollingUnitId, setPollingUnitId] = useState("");
+  const [pollingUnitName, setPollingUnitName] = useState("");
+  const [pollingUnitCode, setPollingUnitCode] = useState("");
+  const [stateName, setStateName] = useState("");
+  const [lgaName, setLgaName] = useState("");
+  const [wardName, setWardName] = useState("");
+
   const [resultFile, setResultFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
   const [uploadError, setUploadError] = useState("");
+
   const [submittedSheets, setSubmittedSheets] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState("");
 
-  async function loadHistory(token) {
-    if (!token) {
-      navigate("/observer/login", { replace: true });
-      return;
-    }
+  const redirectToLogin = useCallback(() => {
+    localStorage.removeItem("ballotLensToken");
+    localStorage.removeItem("ballotLensUser");
 
-    setHistoryLoading(true);
-    setHistoryError("");
+    navigate("/observer/login", { replace: true });
+  }, [navigate]);
 
-    try {
-      const response = await fetch(`${API_URL}/result-sheets/mine`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (response.status === 401) {
-        localStorage.removeItem("ballotLensToken");
-        localStorage.removeItem("ballotLensUser");
-        navigate("/observer/login", { replace: true });
+  const loadHistory = useCallback(
+    async (token) => {
+      if (!token) {
+        redirectToLogin();
         return;
       }
 
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || "Unable to load submission history."
-        );
-      }
+      setHistoryLoading(true);
+      setHistoryError("");
 
-      setSubmittedSheets(
-        Array.isArray(data.resultSheets) ? data.resultSheets : []
-      );
-    } catch (error) {
-      setHistoryError(
-        error.message || "Unable to load submission history."
-      );
-    } finally {
-      setHistoryLoading(false);
-    }
-  }
+      try {
+        const response = await fetch(
+          `${API_URL}/result-sheets/mine`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await readResponse(response);
+
+        setSubmittedSheets(
+          Array.isArray(data.resultSheets)
+            ? data.resultSheets
+            : []
+        );
+      } catch (error) {
+        if (error.message === "SESSION_EXPIRED") {
+          redirectToLogin();
+          return;
+        }
+
+        setHistoryError(
+          error.message ||
+            "Unable to load submission history."
+        );
+      } finally {
+        setHistoryLoading(false);
+      }
+    },
+    [redirectToLogin]
+  );
+
+  const loadElections = useCallback(
+    async (token) => {
+      setElectionsLoading(true);
+      setElectionsError("");
+
+      try {
+        const response = await fetch(
+          `${API_URL}/result-sheets/elections`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await readResponse(response);
+
+        const availableElections = Array.isArray(
+          data.elections
+        )
+          ? data.elections
+          : [];
+
+        setElections(availableElections);
+      } catch (error) {
+        if (error.message === "SESSION_EXPIRED") {
+          redirectToLogin();
+          return;
+        }
+
+        setElectionsError(
+          error.message || "Unable to load elections."
+        );
+      } finally {
+        setElectionsLoading(false);
+      }
+    },
+    [redirectToLogin]
+  );
 
   useEffect(() => {
     const token = localStorage.getItem("ballotLensToken");
@@ -117,45 +196,114 @@ export default function AgentDashboard() {
     if (!token || !savedUser) {
       navigate("/observer/login", { replace: true });
       setHistoryLoading(false);
+      setElectionsLoading(false);
       return;
     }
 
     try {
-      setUser(JSON.parse(savedUser));
+      const parsedUser = JSON.parse(savedUser);
+
+      if (!parsedUser || typeof parsedUser !== "object") {
+        throw new Error("Invalid saved user");
+      }
+
+      setUser(parsedUser);
     } catch {
       localStorage.removeItem("ballotLensUser");
       navigate("/observer/login", { replace: true });
       setHistoryLoading(false);
+      setElectionsLoading(false);
       return;
     }
 
     loadHistory(token);
-  }, [navigate]);
+    loadElections(token);
+  }, [navigate, loadHistory, loadElections]);
 
   function handleLogout() {
-    localStorage.removeItem("ballotLensToken");
-    localStorage.removeItem("ballotLensUser");
-    navigate("/observer/login", { replace: true });
+    redirectToLogin();
+  }
+
+  function handleFileChange(event) {
+    const file = event.target.files?.[0] || null;
+
+    setUploadError("");
+    setUploadMessage("");
+
+    if (!file) {
+      setResultFile(null);
+      return;
+    }
+
+    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+      setResultFile(null);
+      event.target.value = "";
+
+      setUploadError(
+        "Only JPG, PNG, and WEBP images are allowed."
+      );
+
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      setResultFile(null);
+      event.target.value = "";
+
+      setUploadError("The image must not exceed 5 MB.");
+
+      return;
+    }
+
+    setResultFile(file);
   }
 
   async function handleUpload(event) {
     event.preventDefault();
+
     setUploadMessage("");
     setUploadError("");
+
+    if (!isAgentApproved || !isAccountActive) {
+      setUploadError(
+        "Your account must be active and approved before submitting evidence."
+      );
+      return;
+    }
+
+    if (!electionId) {
+      setUploadError("Please select an election.");
+      return;
+    }
+
+    if (!pollingUnitName.trim()) {
+      setUploadError("Enter the polling-unit name.");
+      return;
+    }
+
+    if (!pollingUnitCode.trim()) {
+      setUploadError("Enter the polling-unit code or ID.");
+      return;
+    }
+
+    if (!stateName.trim()) {
+      setUploadError("Enter the state where the polling unit is located.");
+      return;
+    }
 
     if (!resultFile) {
       setUploadError("Please select a result-sheet image.");
       return;
     }
 
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(resultFile.type)
-    ) {
-      setUploadError("Only JPG, PNG, and WEBP images are allowed.");
+    if (!ALLOWED_FILE_TYPES.includes(resultFile.type)) {
+      setUploadError(
+        "Only JPG, PNG, and WEBP images are allowed."
+      );
       return;
     }
 
-    if (resultFile.size > 5 * 1024 * 1024) {
+    if (resultFile.size > MAX_FILE_SIZE) {
       setUploadError("The image must not exceed 5 MB.");
       return;
     }
@@ -163,54 +311,66 @@ export default function AgentDashboard() {
     const token = localStorage.getItem("ballotLensToken");
 
     if (!token) {
-      navigate("/observer/login", { replace: true });
+      redirectToLogin();
       return;
     }
 
     const formData = new FormData();
-    formData.append("election_id", electionId.trim());
-    formData.append("polling_unit_id", pollingUnitId.trim());
+
+    formData.append("election_id", electionId);
+    formData.append(
+      "polling_unit_name",
+      pollingUnitName.trim()
+    );
+    formData.append(
+      "polling_unit_code",
+      pollingUnitCode.trim().toUpperCase()
+    );
+    formData.append("state_name", stateName.trim());
+    formData.append("lga_name", lgaName.trim());
+    formData.append("ward_name", wardName.trim());
     formData.append("resultSheet", resultFile);
 
     setUploading(true);
 
     try {
-      const response = await fetch(`${API_URL}/result-sheets`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || data.success === false) {
-        if (response.status === 401) {
-          localStorage.removeItem("ballotLensToken");
-          localStorage.removeItem("ballotLensUser");
-          navigate("/observer/login", { replace: true });
-          return;
+      const response = await fetch(
+        `${API_URL}/result-sheets`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
         }
+      );
 
-        throw new Error(
-          data.message || "Unable to submit the result sheet."
-        );
-      }
+      const data = await readResponse(response);
 
       setUploadMessage(
         data.message || "Result sheet submitted successfully."
       );
 
       setElectionId("");
-      setPollingUnitId("");
+      setPollingUnitName("");
+      setPollingUnitCode("");
+      setStateName("");
+      setLgaName("");
+      setWardName("");
       setResultFile(null);
+
       event.target.reset();
 
       await loadHistory(token);
     } catch (error) {
+      if (error.message === "SESSION_EXPIRED") {
+        redirectToLogin();
+        return;
+      }
+
       setUploadError(
-        error.message || "Unable to connect to the BallotLens server."
+        error.message ||
+          "Unable to connect to the BallotLens server."
       );
     } finally {
       setUploading(false);
@@ -220,7 +380,10 @@ export default function AgentDashboard() {
   if (!user) {
     return (
       <main className="agent-dashboard-loading">
-        <span className="agent-loading-spinner" aria-hidden="true" />
+        <span
+          className="agent-loading-spinner"
+          aria-hidden="true"
+        />
         <p>Preparing your agent workspace...</p>
       </main>
     );
@@ -228,6 +391,7 @@ export default function AgentDashboard() {
 
   const displayName = user.full_name || "Election Agent";
   const firstName = displayName.trim().split(/\s+/)[0];
+
   const initials = displayName
     .trim()
     .split(/\s+/)
@@ -236,13 +400,18 @@ export default function AgentDashboard() {
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
 
-  const agentStatus = String(user.agent_status || "pending").toLowerCase();
+  const agentStatus = String(
+    user.agent_status || "pending"
+  ).toLowerCase();
+
   const isAgentApproved = agentStatus === "approved";
   const isAccountActive = user.is_active !== false;
 
   const awaitingReview = submittedSheets.filter((sheet) =>
     ["submitted", "pending", "under-review", "under_review"].includes(
-      String(sheet.status || "").toLowerCase().replace(/_/g, "-")
+      String(sheet.status || "")
+        .toLowerCase()
+        .replace(/_/g, "-")
     )
   ).length;
 
@@ -253,13 +422,18 @@ export default function AgentDashboard() {
   ).length;
 
   const rejectedSheets = submittedSheets.filter(
-    (sheet) => String(sheet.status || "").toLowerCase() === "rejected"
+    (sheet) =>
+      String(sheet.status || "").toLowerCase() === "rejected"
   ).length;
 
   return (
     <main className="agent-dashboard">
       <header className="agent-topbar">
-        <Link to="/" className="agent-brand" aria-label="BallotLens home">
+        <Link
+          to="/"
+          className="agent-brand"
+          aria-label="BallotLens home"
+        >
           <span className="agent-brand-mark">BL</span>
           <span className="agent-brand-copy">
             <strong>BallotLens</strong>
@@ -267,7 +441,10 @@ export default function AgentDashboard() {
           </span>
         </Link>
 
-        <nav className="agent-topbar-nav" aria-label="Agent navigation">
+        <nav
+          className="agent-topbar-nav"
+          aria-label="Agent navigation"
+        >
           <Link to="/elections">Elections</Link>
           <Link to="/results">Published Results</Link>
           <button
@@ -294,8 +471,8 @@ export default function AgentDashboard() {
           </h1>
 
           <p>
-            Manage your election evidence, submit result sheets, and
-            follow the review process from one secure workspace.
+            Manage your election evidence, submit result sheets,
+            and follow the review process from one secure workspace.
           </p>
 
           <a href="#agent-upload" className="agent-hero-button">
@@ -328,7 +505,9 @@ export default function AgentDashboard() {
           <div className="agent-avatar">{initials || "EA"}</div>
 
           <div className="agent-profile-info">
-            <span className="agent-section-kicker">YOUR ACCOUNT</span>
+            <span className="agent-section-kicker">
+              YOUR ACCOUNT
+            </span>
             <h2>{displayName}</h2>
             <p>{user.email || "No email provided"}</p>
             <p>
@@ -345,7 +524,9 @@ export default function AgentDashboard() {
             }`}
           >
             <span className="agent-pill-dot" />
-            {isAgentApproved ? "Agent approved" : "Approval pending"}
+            {isAgentApproved
+              ? "Agent approved"
+              : "Approval pending"}
           </span>
 
           <small>
@@ -362,12 +543,18 @@ export default function AgentDashboard() {
         </div>
       </section>
 
-      <section className="agent-stats-section" aria-label="Submission statistics">
+      <section
+        className="agent-stats-section"
+        aria-label="Submission statistics"
+      >
         <div className="agent-section-heading">
           <div>
-            <span className="agent-section-kicker">YOUR ACTIVITY</span>
+            <span className="agent-section-kicker">
+              YOUR ACTIVITY
+            </span>
             <h2>Submission overview</h2>
           </div>
+
           <span className="agent-data-label">
             <span className="agent-data-dot" />
             Based on your records
@@ -426,65 +613,233 @@ export default function AgentDashboard() {
             <div className="agent-panel-title-row">
               <div className="agent-panel-icon">↑</div>
               <div>
-                <span className="agent-section-kicker">CONTRIBUTE EVIDENCE</span>
+                <span className="agent-section-kicker">
+                  CONTRIBUTE EVIDENCE
+                </span>
                 <h2>Submit a result sheet</h2>
                 <p>
-                  Upload a clear image and identify the election and
-                  polling unit for review.
+                  Select an election, identify the polling unit,
+                  and upload the result-sheet image for review.
                 </p>
               </div>
             </div>
 
             {!isAgentApproved && (
-              <div className="agent-notice agent-notice-warning" role="status">
+              <div
+                className="agent-notice agent-notice-warning"
+                role="status"
+              >
                 <strong>Approval required</strong>
                 <p>
-                  Your account must be approved before you can submit
-                  result sheets. You can still review your existing
-                  submission history below.
+                  Your account must be approved before you can
+                  submit result sheets. Your existing history
+                  remains available below.
                 </p>
               </div>
             )}
 
-            <form className="agent-upload-form" onSubmit={handleUpload}>
+            {!isAccountActive && (
+              <div
+                className="agent-notice agent-notice-warning"
+                role="alert"
+              >
+                <strong>Account inactive</strong>
+                <p>
+                  Your account is inactive. Contact an administrator
+                  before submitting evidence.
+                </p>
+              </div>
+            )}
+
+            <form
+              className="agent-upload-form"
+              onSubmit={handleUpload}
+            >
+              <div className="agent-form-field">
+                <label htmlFor="election-id">
+                  Election
+                </label>
+
+                <select
+                  id="election-id"
+                  name="election_id"
+                  value={electionId}
+                  onChange={(event) =>
+                    setElectionId(event.target.value)
+                  }
+                  required
+                  disabled={
+                    electionsLoading ||
+                    elections.length === 0 ||
+                    !isAgentApproved ||
+                    !isAccountActive
+                  }
+                >
+                  <option value="">
+                    {electionsLoading
+                      ? "Loading elections..."
+                      : "Select an election"}
+                  </option>
+
+                  {elections.map((election) => (
+                    <option
+                      key={election.id}
+                      value={String(election.id)}
+                    >
+                      {election.name}
+                      {election.election_date
+                        ? ` — ${new Date(
+                            `${election.election_date}T00:00:00`
+                          ).toLocaleDateString()}`
+                        : ""}
+                    </option>
+                  ))}
+                </select>
+
+                {electionsError && (
+                  <small className="agent-field-error">
+                    {electionsError}
+                  </small>
+                )}
+
+                {!electionsLoading &&
+                  !electionsError &&
+                  elections.length === 0 && (
+                    <small>
+                      No planned or ongoing elections are available.
+                    </small>
+                  )}
+
+                {electionsError && (
+                  <button
+                    type="button"
+                    className="agent-secondary-button"
+                    onClick={() =>
+                      loadElections(
+                        localStorage.getItem("ballotLensToken")
+                      )
+                    }
+                  >
+                    Retry loading elections
+                  </button>
+                )}
+              </div>
+
               <div className="agent-form-grid">
                 <div className="agent-form-field">
-                  <label htmlFor="election-id">Election ID</label>
+                  <label htmlFor="polling-unit-name">
+                    Polling-unit name
+                  </label>
                   <input
-                    id="election-id"
-                    name="election_id"
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={electionId}
-                    onChange={(event) => setElectionId(event.target.value)}
-                    placeholder="e.g. 2"
+                    id="polling-unit-name"
+                    name="polling_unit_name"
+                    type="text"
+                    maxLength={200}
+                    value={pollingUnitName}
+                    onChange={(event) =>
+                      setPollingUnitName(event.target.value)
+                    }
+                    placeholder="e.g. Community Primary School"
                     required
+                    disabled={!isAgentApproved || !isAccountActive}
                   />
-                  <small>Enter the ID of the relevant election.</small>
                 </div>
 
                 <div className="agent-form-field">
-                  <label htmlFor="polling-unit-id">Polling unit ID</label>
+                  <label htmlFor="polling-unit-code">
+                    Polling-unit ID / code
+                  </label>
                   <input
-                    id="polling-unit-id"
-                    name="polling_unit_id"
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={pollingUnitId}
+                    id="polling-unit-code"
+                    name="polling_unit_code"
+                    type="text"
+                    maxLength={100}
+                    value={pollingUnitCode}
                     onChange={(event) =>
-                      setPollingUnitId(event.target.value)
+                      setPollingUnitCode(
+                        event.target.value.toUpperCase()
+                      )
                     }
-                    placeholder="e.g. 2"
+                    placeholder="e.g. PU-001-AB"
                     required
+                    disabled={!isAgentApproved || !isAccountActive}
                   />
-                  <small>Use the correct polling unit ID.</small>
+                  <small>
+                    Enter the official code where available.
+                  </small>
+                </div>
+
+                <div className="agent-form-field">
+                  <label htmlFor="state-name">State</label>
+                  <input
+                    id="state-name"
+                    name="state_name"
+                    type="text"
+                    maxLength={150}
+                    value={stateName}
+                    onChange={(event) =>
+                      setStateName(event.target.value)
+                    }
+                    placeholder="e.g. Lagos"
+                    required
+                    disabled={!isAgentApproved || !isAccountActive}
+                  />
+                </div>
+
+                <div className="agent-form-field">
+                  <label htmlFor="lga-name">
+                    Local Government Area (optional)
+                  </label>
+                  <input
+                    id="lga-name"
+                    name="lga_name"
+                    type="text"
+                    maxLength={150}
+                    value={lgaName}
+                    onChange={(event) =>
+                      setLgaName(event.target.value)
+                    }
+                    placeholder="e.g. Ikeja"
+                    disabled={!isAgentApproved || !isAccountActive}
+                  />
+                </div>
+
+                <div className="agent-form-field">
+                  <label htmlFor="ward-name">
+                    Ward (optional)
+                  </label>
+                  <input
+                    id="ward-name"
+                    name="ward_name"
+                    type="text"
+                    maxLength={150}
+                    value={wardName}
+                    onChange={(event) =>
+                      setWardName(event.target.value)
+                    }
+                    placeholder="Enter ward name"
+                    disabled={!isAgentApproved || !isAccountActive}
+                  />
                 </div>
               </div>
 
+              <div
+                className="agent-notice agent-notice-warning"
+                role="note"
+              >
+                <strong>New polling unit?</strong>
+                <p>
+                  If the polling-unit code does not already exist
+                  for this election, BallotLens will register it
+                  as pending. An administrator must verify the
+                  polling unit before its result can be published.
+                </p>
+              </div>
+
               <div className="agent-form-field">
-                <label htmlFor="result-sheet-file">Result-sheet image</label>
+                <label htmlFor="result-sheet-file">
+                  Result-sheet image
+                </label>
 
                 <label
                   className={`agent-file-dropzone ${
@@ -492,46 +847,65 @@ export default function AgentDashboard() {
                   }`}
                   htmlFor="result-sheet-file"
                 >
-                  <span className="agent-file-icon" aria-hidden="true">
+                  <span
+                    className="agent-file-icon"
+                    aria-hidden="true"
+                  >
                     {resultFile ? "✓" : "↑"}
                   </span>
+
                   <span className="agent-file-copy">
                     <strong>
-                      {resultFile ? resultFile.name : "Choose an image to upload"}
+                      {resultFile
+                        ? resultFile.name
+                        : "Choose an image to upload"}
                     </strong>
                     <small>
                       {resultFile
-                        ? `${(resultFile.size / (1024 * 1024)).toFixed(2)} MB`
+                        ? `${(
+                            resultFile.size /
+                            (1024 * 1024)
+                          ).toFixed(2)} MB`
                         : "Click to browse files on your device"}
                     </small>
                   </span>
-                  <span className="agent-browse-button">Browse files</span>
+
+                  <span className="agent-browse-button">
+                    Browse files
+                  </span>
+
                   <input
                     id="result-sheet-file"
                     name="resultSheet"
                     type="file"
                     accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                    onChange={(event) =>
-                      setResultFile(event.target.files?.[0] || null)
-                    }
+                    onChange={handleFileChange}
                     required
+                    disabled={!isAgentApproved || !isAccountActive}
                   />
                 </label>
 
                 <small className="agent-upload-help">
-                  Accepted formats: JPG, PNG, WEBP. Maximum file size: 5 MB.
+                  Accepted formats: JPG, PNG, WEBP. Maximum
+                  file size: 5 MB.
                 </small>
               </div>
 
               {uploadError && (
-                <div className="agent-notice agent-notice-error" role="alert">
+                <div
+                  className="agent-notice agent-notice-error"
+                  role="alert"
+                >
                   <strong>Submission failed</strong>
                   <p>{uploadError}</p>
                 </div>
               )}
 
               {uploadMessage && (
-                <div className="agent-notice agent-notice-success" role="status">
+                <div
+                  className="agent-notice agent-notice-success"
+                  role="status"
+                >
                   <strong>Submission update</strong>
                   <p>{uploadMessage}</p>
                 </div>
@@ -540,15 +914,26 @@ export default function AgentDashboard() {
               <button
                 type="submit"
                 className="agent-primary-button agent-upload-button"
-                disabled={uploading}
+                disabled={
+                  uploading ||
+                  !isAgentApproved ||
+                  !isAccountActive ||
+                  electionsLoading ||
+                  elections.length === 0
+                }
               >
-                {uploading ? "Submitting result sheet..." : "Submit for review"}
-                {!uploading && <span aria-hidden="true"> →</span>}
+                {uploading
+                  ? "Submitting result sheet..."
+                  : "Submit for review"}
+
+                {!uploading && (
+                  <span aria-hidden="true"> →</span>
+                )}
               </button>
 
               <p className="agent-form-footnote">
                 <span aria-hidden="true">ⓘ</span>
-                Every submission is subject to review. Uploading does not
+                Submissions are reviewed. Uploading does not
                 automatically publish election results.
               </p>
             </form>
@@ -557,9 +942,13 @@ export default function AgentDashboard() {
           <section className="agent-panel agent-history-panel">
             <div className="agent-history-heading">
               <div>
-                <span className="agent-section-kicker">TRACK YOUR EVIDENCE</span>
+                <span className="agent-section-kicker">
+                  TRACK YOUR EVIDENCE
+                </span>
                 <h2>Recent submissions</h2>
-                <p>Review your uploads and see the latest available status.</p>
+                <p>
+                  Review your uploads and the latest available status.
+                </p>
               </div>
 
               <span className="agent-history-count">
@@ -569,7 +958,10 @@ export default function AgentDashboard() {
 
             {historyLoading ? (
               <div className="agent-empty-state">
-                <span className="agent-loading-spinner" aria-hidden="true" />
+                <span
+                  className="agent-loading-spinner"
+                  aria-hidden="true"
+                />
                 <p>Loading your submission history...</p>
               </div>
             ) : historyError ? (
@@ -581,7 +973,9 @@ export default function AgentDashboard() {
                   type="button"
                   className="agent-primary-button"
                   onClick={() =>
-                    loadHistory(localStorage.getItem("ballotLensToken"))
+                    loadHistory(
+                      localStorage.getItem("ballotLensToken")
+                    )
                   }
                 >
                   Try again
@@ -592,18 +986,26 @@ export default function AgentDashboard() {
                 <span className="agent-empty-icon">▤</span>
                 <h3>No submissions yet</h3>
                 <p>
-                  Once you submit a result sheet, it will appear here with
-                  its review status and any available reviewer feedback.
+                  Your result sheets will appear here with their
+                  review status and available feedback.
                 </p>
-                <a href="#agent-upload" className="agent-secondary-button">
+                <a
+                  href="#agent-upload"
+                  className="agent-secondary-button"
+                >
                   Make your first submission
                 </a>
               </div>
             ) : (
               <div className="agent-submission-list">
                 {submittedSheets.map((sheet) => (
-                  <article className="agent-submission-item" key={sheet.id}>
-                    <div className="agent-submission-file-icon">▤</div>
+                  <article
+                    className="agent-submission-item"
+                    key={sheet.id}
+                  >
+                    <div className="agent-submission-file-icon">
+                      ▤
+                    </div>
 
                     <div className="agent-submission-details">
                       <strong className="agent-submission-title">
@@ -612,13 +1014,17 @@ export default function AgentDashboard() {
                       </strong>
 
                       <p>
-                        <span className="agent-detail-label">Election</span>
+                        <span className="agent-detail-label">
+                          Election
+                        </span>
                         {sheet.election_name ||
                           `Election #${sheet.election_id}`}
                       </p>
 
                       <p>
-                        <span className="agent-detail-label">Polling unit</span>
+                        <span className="agent-detail-label">
+                          Polling unit
+                        </span>
                         {sheet.polling_unit_name ||
                           `Polling Unit #${sheet.polling_unit_id}`}
                         {sheet.polling_unit_code
@@ -628,10 +1034,26 @@ export default function AgentDashboard() {
 
                       {(sheet.state_name || sheet.lga_name) && (
                         <p>
-                          <span className="agent-detail-label">Location</span>
-                          {[sheet.lga_name, sheet.state_name]
+                          <span className="agent-detail-label">
+                            Location
+                          </span>
+                          {[
+                            sheet.lga_name,
+                            sheet.state_name,
+                          ]
                             .filter(Boolean)
                             .join(", ")}
+                        </p>
+                      )}
+
+                      {sheet.polling_unit_verification_status && (
+                        <p>
+                          <span className="agent-detail-label">
+                            Polling-unit review
+                          </span>
+                          {formatStatus(
+                            sheet.polling_unit_verification_status
+                          )}
                         </p>
                       )}
 
@@ -663,7 +1085,9 @@ export default function AgentDashboard() {
 
         <aside className="agent-sidebar">
           <section className="agent-panel agent-quick-links">
-            <span className="agent-section-kicker">EXPLORE BALLOTLENS</span>
+            <span className="agent-section-kicker">
+              EXPLORE BALLOTLENS
+            </span>
             <h2>Quick links</h2>
 
             <Link to="/elections">
@@ -705,19 +1129,25 @@ export default function AgentDashboard() {
 
           <section className="agent-integrity-card">
             <div className="agent-integrity-symbol">✓</div>
-            <span className="agent-section-kicker">OUR COMMITMENT</span>
+            <span className="agent-section-kicker">
+              OUR COMMITMENT
+            </span>
             <h3>Evidence before conclusions.</h3>
             <p>
-              BallotLens supports election transparency through documented
-              evidence, independent review, and accountable reporting.
+              BallotLens supports election transparency through
+              documented evidence, independent review, and
+              accountable reporting.
             </p>
             <Link to="/about">
-              Learn about BallotLens <span aria-hidden="true">→</span>
+              Learn about BallotLens{" "}
+              <span aria-hidden="true">→</span>
             </Link>
           </section>
 
           <section className="agent-panel agent-account-panel">
-            <span className="agent-section-kicker">ACCOUNT DETAILS</span>
+            <span className="agent-section-kicker">
+              ACCOUNT DETAILS
+            </span>
             <h2>Your profile</h2>
 
             <div className="agent-account-row">
@@ -734,7 +1164,9 @@ export default function AgentDashboard() {
 
             <div className="agent-account-row">
               <span>Phone</span>
-              <strong>{user.phone_number || "Not provided"}</strong>
+              <strong>
+                {user.phone_number || "Not provided"}
+              </strong>
             </div>
 
             <div className="agent-account-row">
@@ -744,7 +1176,13 @@ export default function AgentDashboard() {
 
             <div className="agent-account-row">
               <span>Account status</span>
-              <strong className={isAccountActive ? "account-active" : "account-inactive"}>
+              <strong
+                className={
+                  isAccountActive
+                    ? "account-active"
+                    : "account-inactive"
+                }
+              >
                 {isAccountActive ? "Active" : "Inactive"}
               </strong>
             </div>
@@ -753,7 +1191,9 @@ export default function AgentDashboard() {
       </section>
 
       <footer className="agent-dashboard-footer">
-        <span>© {new Date().getFullYear()} BallotLens International</span>
+        <span>
+          © {new Date().getFullYear()} BallotLens International
+        </span>
         <span>Elections. Evidence. Accountability.</span>
         <Link to="/methodology">Review methodology</Link>
       </footer>
