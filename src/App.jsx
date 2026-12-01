@@ -28,6 +28,7 @@ import AdminElections from "./pages/AdminElections";
 import AdminPollingUnits from "./pages/AdminPollingUnits";
 import AdminCandidates from "./pages/AdminCandidates";
 import AdminPublishedResults from "./pages/AdminPublishedResults";
+import AdminCandidateResults from "./pages/AdminCandidateResults";
 
 export default function App() {
   return (
@@ -102,6 +103,10 @@ export default function App() {
         <Route
           path="/admin/results"
           element={<AdminPublishedResults />}
+        />
+        <Route
+          path="/admin/candidate-results"
+          element={<AdminCandidateResults />}
         />
       </Routes>
 
