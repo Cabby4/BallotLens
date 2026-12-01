@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/admin-polling-units.css";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5001/api"
-).replace(/\/$/, "");
+).replace(/\/+$/, "");
+
+const PAGE_SIZE = 25;
 
 const EMPTY_FORM = {
   election_id: "",
@@ -17,15 +20,36 @@ const EMPTY_FORM = {
   longitude: "",
 };
 
+const EMPTY_STATS = {
+  total: 0,
+  pending: 0,
+  verified: 0,
+  rejected: 0,
+  states: 0,
+};
+
 export default function AdminPollingUnits() {
   const navigate = useNavigate();
 
   const [units, setUnits] = useState([]);
   const [elections, setElections] = useState([]);
+  const [stats, setStats] = useState(EMPTY_STATS);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+
   const [search, setSearch] = useState("");
   const [electionFilter, setElectionFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [reviewingId, setReviewingId] = useState(null);
+
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -48,20 +72,52 @@ export default function AdminPollingUnits() {
         Authorization: `Bearer ${token}`,
       };
 
-      const [unitsResponse, electionsResponse] = await Promise.all([
-        fetch(`${API_URL}/polling-units`, { headers }),
-        fetch(`${API_URL}/elections`, { headers }),
-      ]);
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(PAGE_SIZE),
+        search: search.trim(),
+        verification_status: statusFilter,
+      });
 
-      if (unitsResponse.status === 401 || electionsResponse.status === 401) {
+      if (electionFilter !== "all") {
+        params.set("election_id", electionFilter);
+      }
+
+      const [unitsResponse, electionsResponse, statsResponse] =
+        await Promise.all([
+          fetch(`${API_URL}/polling-units?${params.toString()}`, {
+            headers,
+          }),
+          fetch(`${API_URL}/elections`, { headers }),
+          fetch(`${API_URL}/polling-units/stats`, { headers }),
+        ]);
+
+      if (
+        unitsResponse.status === 401 ||
+        electionsResponse.status === 401 ||
+        statsResponse.status === 401
+      ) {
         localStorage.removeItem("ballotLensToken");
         localStorage.removeItem("ballotLensUser");
         navigate("/admin/login");
         return;
       }
 
-      const unitsData = await unitsResponse.json();
-      const electionsData = await electionsResponse.json();
+      if (
+        unitsResponse.status === 403 ||
+        electionsResponse.status === 403 ||
+        statsResponse.status === 403
+      ) {
+        throw new Error(
+          "Your account does not have administrator permission to manage polling units."
+        );
+      }
+
+      const [unitsData, electionsData, statsData] = await Promise.all([
+        unitsResponse.json(),
+        electionsResponse.json(),
+        statsResponse.json(),
+      ]);
 
       if (!unitsResponse.ok) {
         throw new Error(
@@ -75,52 +131,43 @@ export default function AdminPollingUnits() {
         );
       }
 
+      if (!statsResponse.ok) {
+        throw new Error(
+          statsData.message || "Unable to load polling-unit statistics."
+        );
+      }
+
       setUnits(unitsData.pollingUnits || []);
       setElections(electionsData.elections || []);
+      setStats({ ...EMPTY_STATS, ...(statsData.stats || {}) });
+
+      const resultPagination = unitsData.pagination || {};
+
+      setPagination({
+        page: Number(resultPagination.page || page),
+        limit: Number(resultPagination.limit || PAGE_SIZE),
+        total: Number(resultPagination.total ?? unitsData.pollingUnits?.length ?? 0),
+        totalPages: Math.max(1, Number(resultPagination.totalPages || 1)),
+      });
     } catch (err) {
-      setError(err.message || "Something went wrong while loading data.");
+      setError(err.message || "Unable to load polling-unit data.");
     } finally {
       setLoading(false);
     }
-  }, [navigate, token]);
+  }, [token, navigate, page, search, electionFilter, statusFilter]);
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 250);
+
+    return () => clearTimeout(timer);
   }, [loadData]);
 
-  const filteredUnits = useMemo(() => {
-    const term = search.trim().toLowerCase();
-
-    return units.filter((unit) => {
-      const matchesElection =
-        electionFilter === "all" ||
-        String(unit.election_id) === electionFilter;
-
-      const searchableText = [
-        unit.polling_unit_code,
-        unit.polling_unit_name,
-        unit.state_name,
-        unit.lga_name,
-        unit.ward_name,
-        unit.election_name,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return matchesElection && searchableText.includes(term);
-    });
-  }, [units, search, electionFilter]);
-
-  const statesCount = useMemo(
-    () =>
-      new Set(
-        units
-          .map((unit) => unit.state_name?.trim().toLowerCase())
-          .filter(Boolean)
-      ).size,
-    [units]
-  );
+  const changeFilter = (setter, value) => {
+    setter(value);
+    setPage(1);
+  };
 
   const openCreateModal = () => {
     setEditingUnit(null);
@@ -163,6 +210,7 @@ export default function AdminPollingUnits() {
 
     if (!token) {
       navigate("/admin/login");
+      setSaving(false);
       return;
     }
 
@@ -189,14 +237,14 @@ export default function AdminPollingUnits() {
 
       const data = await response.json();
 
-      if (response.status === 401 || response.status === 403) {
-        if (response.status === 401) {
-          localStorage.removeItem("ballotLensToken");
-          localStorage.removeItem("ballotLensUser");
-          navigate("/admin/login");
-          return;
-        }
+      if (response.status === 401) {
+        localStorage.removeItem("ballotLensToken");
+        localStorage.removeItem("ballotLensUser");
+        navigate("/admin/login");
+        return;
+      }
 
+      if (response.status === 403) {
         throw new Error(
           data.message || "You do not have permission to manage polling units."
         );
@@ -211,7 +259,7 @@ export default function AdminPollingUnits() {
         data.message ||
           (editingUnit
             ? "Polling unit updated successfully."
-            : "Polling unit created successfully.")
+            : "Polling unit created. It remains pending administrator review.")
       );
 
       await loadData();
@@ -222,10 +270,96 @@ export default function AdminPollingUnits() {
     }
   };
 
+  const reviewUnit = async (unit, status) => {
+    if (reviewingId !== null) return;
+
+    let reviewer_notes = "";
+
+    if (status === "rejected") {
+      reviewer_notes = window.prompt(
+        `Enter the reason for rejecting "${unit.polling_unit_name}".`
+      );
+
+      if (reviewer_notes === null) return;
+
+      reviewer_notes = reviewer_notes.trim();
+
+      if (!reviewer_notes) {
+        setError("A rejection reason is required.");
+        return;
+      }
+    } else {
+      const confirmed = window.confirm(
+        `Verify "${unit.polling_unit_name}" (${unit.polling_unit_code || "no code"})?\n\nVerification does not publish election results.`
+      );
+
+      if (!confirmed) return;
+    }
+
+    setReviewingId(unit.id);
+    setError("");
+    setNotice("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/polling-units/${unit.id}/review`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ status, reviewer_notes }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        localStorage.removeItem("ballotLensToken");
+        localStorage.removeItem("ballotLensUser");
+        navigate("/admin/login");
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || `Unable to ${status} this polling unit.`
+        );
+      }
+
+      setNotice(
+        data.message ||
+          (status === "verified"
+            ? "Polling unit verified."
+            : "Polling unit rejected.")
+      );
+
+      await loadData();
+    } catch (err) {
+      setError(err.message || "The review could not be completed.");
+    } finally {
+      setReviewingId(null);
+    }
+  };
+
   const signOut = () => {
     localStorage.removeItem("ballotLensToken");
     localStorage.removeItem("ballotLensUser");
     navigate("/admin/login");
+  };
+
+  const formatNumber = (value) =>
+    Number(value || 0).toLocaleString("en-NG");
+
+  const statusLabel = (status) => {
+    const labels = {
+      pending: "Pending review",
+      verified: "Verified",
+      rejected: "Rejected",
+    };
+
+    return labels[status] || status || "Unknown";
   };
 
   return (
@@ -264,9 +398,11 @@ export default function AdminPollingUnits() {
       <main className="admin-pu-main">
         <header className="admin-pu-topbar">
           <div>
-            <span className="admin-pu-eyebrow">DATA MANAGEMENT</span>
+            <span className="admin-pu-eyebrow">ELECTION INFRASTRUCTURE</span>
             <h1>Polling Units</h1>
-            <p>Manage polling locations linked to their respective elections.</p>
+            <p>
+              Manage location records and review polling-unit submissions.
+            </p>
           </div>
 
           <button
@@ -279,19 +415,19 @@ export default function AdminPollingUnits() {
           </button>
         </header>
 
-        {notice && (
-          <div className="admin-pu-alert success" role="status">
-            {notice}
-            <button type="button" onClick={() => setNotice("")}>
+        {error && (
+          <div className="admin-pu-alert error" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => setError("")}>
               Dismiss
             </button>
           </div>
         )}
 
-        {error && !modalOpen && (
-          <div className="admin-pu-alert error" role="alert">
-            {error}
-            <button type="button" onClick={() => setError("")}>
+        {notice && (
+          <div className="admin-pu-alert success" role="status">
+            <span>{notice}</span>
+            <button type="button" onClick={() => setNotice("")}>
               Dismiss
             </button>
           </div>
@@ -299,32 +435,46 @@ export default function AdminPollingUnits() {
 
         <section className="admin-pu-stats">
           <article className="admin-pu-stat">
-            <span>Total polling units</span>
-            <strong>{units.length}</strong>
-            <small>Registered locations</small>
+            <span>Total polling-unit records</span>
+            <strong>{formatNumber(stats.total)}</strong>
+            <small>Across the registry</small>
           </article>
 
           <article className="admin-pu-stat">
-            <span>Elections</span>
-            <strong>{elections.length}</strong>
-            <small>Available election records</small>
+            <span>Pending review</span>
+            <strong>{formatNumber(stats.pending)}</strong>
+            <small>Awaiting an administrator decision</small>
           </article>
 
           <article className="admin-pu-stat">
-            <span>States covered</span>
-            <strong>{statesCount}</strong>
-            <small>Distinct state names recorded</small>
+            <span>Verified</span>
+            <strong>{formatNumber(stats.verified)}</strong>
+            <small>Approved location records</small>
+          </article>
+
+          <article className="admin-pu-stat">
+            <span>Rejected</span>
+            <strong>{formatNumber(stats.rejected)}</strong>
+            <small>Records not accepted</small>
+          </article>
+
+          <article className="admin-pu-stat">
+            <span>States represented</span>
+            <strong>{formatNumber(stats.states)}</strong>
+            <small>Based on the registry</small>
           </article>
         </section>
 
         <section className="admin-pu-content">
           <div className="admin-pu-section-heading">
             <div>
-              <h2>Registered polling units</h2>
-              <p>Search and filter your polling location records.</p>
+              <h2>Polling-unit registry</h2>
+              <p>
+                Search and review records without loading the entire database.
+              </p>
             </div>
             <span className="admin-pu-count">
-              {filteredUnits.length} shown
+              {formatNumber(pagination.total)} matching records
             </span>
           </div>
 
@@ -334,15 +484,19 @@ export default function AdminPollingUnits() {
               <input
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search name, code, state, LGA or ward"
+                onChange={(event) =>
+                  changeFilter(setSearch, event.target.value)
+                }
+                placeholder="Search code, polling unit, state, LGA or ward..."
                 aria-label="Search polling units"
               />
             </label>
 
             <select
               value={electionFilter}
-              onChange={(event) => setElectionFilter(event.target.value)}
+              onChange={(event) =>
+                changeFilter(setElectionFilter, event.target.value)
+              }
               aria-label="Filter by election"
             >
               <option value="all">All elections</option>
@@ -353,34 +507,52 @@ export default function AdminPollingUnits() {
               ))}
             </select>
 
+            <select
+              value={statusFilter}
+              onChange={(event) =>
+                changeFilter(setStatusFilter, event.target.value)
+              }
+              aria-label="Filter by verification status"
+            >
+              <option value="all">All statuses</option>
+              <option value="pending">Pending review</option>
+              <option value="verified">Verified</option>
+              <option value="rejected">Rejected</option>
+            </select>
+
             <button
               type="button"
               className="admin-pu-secondary"
               onClick={loadData}
               disabled={loading}
             >
-              Refresh
+              {loading ? "Loading..." : "Refresh"}
             </button>
           </div>
 
           {loading ? (
-            <div className="admin-pu-empty">Loading polling units...</div>
-          ) : filteredUnits.length === 0 ? (
             <div className="admin-pu-empty">
-              <span className="admin-pu-empty-icon">⌖</span>
+              <h3>Loading polling units...</h3>
+              <p>Please wait while the current page is retrieved.</p>
+            </div>
+          ) : units.length === 0 ? (
+            <div className="admin-pu-empty">
+              <span className="admin-pu-empty-icon" aria-hidden="true">
+                <span>⌕</span>
+              </span>
               <h3>No polling units found</h3>
               <p>
-                {units.length === 0
-                  ? "Add a polling unit to start building your location registry."
-                  : "Try changing your search or election filter."}
+                {search || electionFilter !== "all" || statusFilter !== "all"
+                  ? "Try changing your search or filters."
+                  : "No polling units are available for this view."}
               </p>
-              {units.length === 0 && elections.length > 0 && (
+              {elections.length > 0 && (
                 <button
                   type="button"
                   className="admin-pu-primary"
                   onClick={openCreateModal}
                 >
-                  Add your first polling unit
+                  Add polling unit
                 </button>
               )}
               {elections.length === 0 && (
@@ -388,54 +560,130 @@ export default function AdminPollingUnits() {
               )}
             </div>
           ) : (
-            <div className="admin-pu-table-wrap">
-              <table className="admin-pu-table">
-                <thead>
-                  <tr>
-                    <th>Polling unit</th>
-                    <th>Election</th>
-                    <th>State / LGA</th>
-                    <th>Ward</th>
-                    <th>Coordinates</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredUnits.map((unit) => (
-                    <tr key={unit.id}>
-                      <td>
-                        <div className="admin-pu-unit-name">
-                          {unit.polling_unit_name}
-                        </div>
-                        <small className="admin-pu-code">
-                          {unit.polling_unit_code || "No code assigned"}
-                        </small>
-                      </td>
-                      <td>{unit.election_name || `Election #${unit.election_id}`}</td>
-                      <td>
-                        <div>{unit.state_name}</div>
-                        <small>{unit.lga_name || "LGA not recorded"}</small>
-                      </td>
-                      <td>{unit.ward_name || "—"}</td>
-                      <td>
-                        {unit.latitude != null && unit.longitude != null
-                          ? `${unit.latitude}, ${unit.longitude}`
-                          : "Not recorded"}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="admin-pu-edit"
-                          onClick={() => openEditModal(unit)}
-                        >
-                          Edit
-                        </button>
-                      </td>
+            <>
+              <div className="admin-pu-table-wrap">
+                <table className="admin-pu-table">
+                  <thead>
+                    <tr>
+                      <th>Polling unit</th>
+                      <th>Election</th>
+                      <th>State / LGA</th>
+                      <th>Ward</th>
+                      <th>Status</th>
+                      <th>Coordinates</th>
+                      <th>Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {units.map((unit) => (
+                      <tr key={unit.id}>
+                        <td>
+                          <div className="admin-pu-unit-name">
+                            {unit.polling_unit_name}
+                          </div>
+                          <small className="admin-pu-code">
+                            {unit.polling_unit_code || "No code assigned"}
+                          </small>
+                          {unit.source_type && (
+                            <small>
+                              Source: {unit.source_name || unit.source_type}
+                            </small>
+                          )}
+                        </td>
+                        <td>
+                          {unit.election_name ||
+                            `Election #${unit.election_id}`}
+                        </td>
+                        <td>
+                          <div>{unit.state_name}</div>
+                          <small>{unit.lga_name || "LGA not recorded"}</small>
+                        </td>
+                        <td>{unit.ward_name || "—"}</td>
+                        <td>
+                          <span
+                            className={`admin-pu-status admin-pu-status-${unit.verification_status || "pending"}`}
+                          >
+                            {statusLabel(unit.verification_status)}
+                          </span>
+                        </td>
+                        <td>
+                          {unit.latitude != null &&
+                          unit.longitude != null
+                            ? `${unit.latitude}, ${unit.longitude}`
+                            : "Not recorded"}
+                        </td>
+                        <td>
+                          <div className="admin-pu-actions">
+                            <button
+                              type="button"
+                              className="admin-pu-edit"
+                              onClick={() => openEditModal(unit)}
+                            >
+                              Edit
+                            </button>
+
+                            {unit.verification_status === "pending" && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="admin-pu-review-approve"
+                                  disabled={reviewingId !== null}
+                                  onClick={() =>
+                                    reviewUnit(unit, "verified")
+                                  }
+                                >
+                                  {reviewingId === unit.id
+                                    ? "Reviewing..."
+                                    : "Verify"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="admin-pu-review-reject"
+                                  disabled={reviewingId !== null}
+                                  onClick={() =>
+                                    reviewUnit(unit, "rejected")
+                                  }
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="admin-pu-pagination">
+                <span>
+                  Page {pagination.page} of {pagination.totalPages}
+                  {" · "}
+                  {formatNumber(pagination.total)} records
+                </span>
+                <div>
+                  <button
+                    type="button"
+                    className="admin-pu-secondary"
+                    disabled={loading || page <= 1}
+                    onClick={() => setPage((current) => current - 1)}
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-pu-secondary"
+                    disabled={
+                      loading || page >= pagination.totalPages
+                    }
+                    onClick={() => setPage((current) => current + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            </>
           )}
         </section>
 
@@ -468,8 +716,8 @@ export default function AdminPollingUnits() {
                   {editingUnit ? "Edit polling unit" : "Add polling unit"}
                 </h2>
                 <p>
-                  Enter the polling unit details and associate them with an
-                  election.
+                  Enter the polling-unit details and associate them with an
+                  election. Newly created records remain pending review.
                 </p>
               </div>
               <button
@@ -529,7 +777,7 @@ export default function AdminPollingUnits() {
                   value={form.polling_unit_code}
                   onChange={updateField}
                   maxLength={100}
-                  placeholder="e.g. PU-001"
+                  placeholder="e.g. 01/01/01/001"
                 />
               </label>
 
@@ -569,7 +817,10 @@ export default function AdminPollingUnits() {
 
               <div className="admin-pu-form-section full">
                 <strong>Geographic coordinates</strong>
-                <span>Optional. Leave blank if the location has not been verified.</span>
+                <span>
+                  Optional. Leave blank if the location has not been
+                  verified.
+                </span>
               </div>
 
               <label>
