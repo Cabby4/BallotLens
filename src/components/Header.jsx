@@ -1,15 +1,15 @@
 
 import { useState } from "react";
-import { NavLink, Link } from "react-router-dom";
-import { ArrowIcon } from "./Brand";
+import { Link, NavLink } from "react-router-dom";
+import "../styles/header.css";
 
-const navigation = [
-  { label: "Home", to: "/" },
-  { label: "Elections", to: "/elections" },
-  { label: "Evidence", to: "/evidence" },
-  { label: "Methodology", to: "/methodology" },
-  { label: "About", to: "/about" },
-  { label: "Live Results", to: "/results" },
+const navigationLinks = [
+  { label: "Home", path: "/" },
+  { label: "Elections", path: "/elections" },
+  { label: "Evidence", path: "/evidence" },
+  { label: "Methodology", path: "/methodology" },
+  { label: "About", path: "/about" },
+  { label: "Live Results", path: "/results" },
 ];
 
 export default function Header() {
@@ -19,83 +19,77 @@ export default function Header() {
 
   return (
     <header className="site-header">
-      <div className="container nav-container">
-        {/* Official BallotLens International logo */}
+      <div className="nav-container">
         <Link
           to="/"
-          className="international-brand"
+          className="brand-link"
           aria-label="BallotLens International home"
           onClick={closeMenu}
         >
           <img
             src="/ballotlens-international-logo.png"
-            alt="BallotLens International - Elections. Evidence. Accountability."
-            className="header-logo"
+            alt="BallotLens International"
+            className="brand-logo"
           />
+
+          <span className="brand-copy">
+            <span className="brand-name">BallotLens</span>
+            <span className="brand-subtitle">INTERNATIONAL</span>
+          </span>
         </Link>
 
-        {/* Mobile menu button */}
         <button
-          className="menu-toggle"
           type="button"
-          aria-label={
-            menuOpen ? "Close navigation" : "Open navigation"
-          }
+          className={`menu-toggle ${menuOpen ? "is-open" : ""}`}
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={menuOpen}
           aria-controls="main-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? "✕" : "☰"}
+          <span />
+          <span />
+          <span />
         </button>
 
-        {/* Navigation links */}
         <nav
           id="main-navigation"
-          className={`navigation ${
-            menuOpen ? "navigation-open" : ""
-          }`}
+          className={`navigation ${menuOpen ? "navigation-open" : ""}`}
           aria-label="Main navigation"
         >
-          {navigation.map((item) => (
-            <NavLink
-              key={item.label}
-              to={item.to}
-              end={item.to === "/"}
+          <div className="navigation-links">
+            {navigationLinks.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/"}
+                className={({ isActive }) =>
+                  `navigation-link ${isActive ? "active" : ""}`
+                }
+                onClick={closeMenu}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="navigation-actions">
+            <Link
+              to="/observer/login"
+              className="observer-login"
               onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link${isActive ? " active" : ""}`
-              }
             >
-              {item.label}
-            </NavLink>
-          ))}
+              PU Agent Login
+            </Link>
 
-          {/* Agent registration */}
-          <Link
-            className="nav-link"
-            to="/observer/signup"
-            onClick={closeMenu}
-          >
-            Agent Sign Up
-          </Link>
-
-          {/* Existing agent login */}
-          <Link
-            className="nav-link"
-            to="/observer/login"
-            onClick={closeMenu}
-          >
-            Agent Login
-          </Link>
-
-          {/* Existing primary CTA */}
-          <Link
-            className="nav-cta"
-            to="/elections"
-            onClick={closeMenu}
-          >
-            Explore Elections <ArrowIcon />
-          </Link>
+            <Link
+              to="/observer/signup"
+              className="observer-signup"
+              onClick={closeMenu}
+            >
+              Become an Observer
+              <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
         </nav>
       </div>
     </header>

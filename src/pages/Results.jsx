@@ -1,84 +1,17 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import SectionLabel from "../components/SectionLabel";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5001/api"
 ).replace(/\/+$/, "");
 
-// Fictional preview data for local development only.
-// These are NOT official candidates or election results.
-const demoResults = [
-  {
-    election_id: "demo-election",
-    election_name: "Presidential Election",
-    election_type: "Presidential",
-    election_date: "2023-02-25",
-    country: "Nigeria",
-    polling_unit_id: "demo-unit",
-    polling_unit_code: "DEMO-001",
-    polling_unit_name: "Demonstration Polling Unit",
-    state_name: "Lagos",
-    lga_name: "Ikeja",
-    ward_name: "Demo Ward",
-    candidate_id: "demo-1",
-    candidate_name: "Amina Bello",
-    party_name: "National Progress Party",
-    party_abbreviation: "NPP",
-    image_url:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=85",
-    votes_count: 6240,
-  },
-  {
-    election_id: "demo-election",
-    election_name: "Presidential Election",
-    election_type: "Presidential",
-    election_date: "2023-02-25",
-    country: "Nigeria",
-    polling_unit_id: "demo-unit",
-    polling_unit_code: "DEMO-001",
-    polling_unit_name: "Demonstration Polling Unit",
-    state_name: "Lagos",
-    lga_name: "Ikeja",
-    ward_name: "Demo Ward",
-    candidate_id: "demo-2",
-    candidate_name: "Chinedu Okafor",
-    party_name: "People's Reform Party",
-    party_abbreviation: "PRP",
-    image_url:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=85",
-    votes_count: 3270,
-  },
-  {
-    election_id: "demo-election",
-    election_name: "Presidential Election",
-    election_type: "Presidential",
-    election_date: "2023-02-25",
-    country: "Nigeria",
-    polling_unit_id: "demo-unit",
-    polling_unit_code: "DEMO-001",
-    polling_unit_name: "Demonstration Polling Unit",
-    state_name: "Lagos",
-    lga_name: "Ikeja",
-    ward_name: "Demo Ward",
-    candidate_id: "demo-3",
-    candidate_name: "Tunde Adeyemi",
-    party_name: "Citizens Alliance",
-    party_abbreviation: "CA",
-    image_url:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=85",
-    votes_count: 490,
-  },
-];
-
 function formatDate(date) {
-  if (!date) return "Date not recorded";
+  if (!date) return "Not recorded";
 
   const parsed = new Date(`${String(date).slice(0, 10)}T00:00:00`);
 
-  if (Number.isNaN(parsed.getTime())) {
-    return "Date not recorded";
-  }
+  if (Number.isNaN(parsed.getTime())) return "Not recorded";
 
   return parsed.toLocaleDateString("en-GB", {
     day: "numeric",
@@ -87,46 +20,82 @@ function formatDate(date) {
   });
 }
 
-function CandidateCard({ candidate, percentage, isDemo }) {
-  const [imageFailed, setImageFailed] = useState(false);
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("en-NG");
+}
 
-  const initials = (candidate.candidate_name || "Candidate")
+function getInitials(name) {
+  return String(name || "Candidate")
+    .trim()
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+}
+
+function CandidateCard({ candidate, totalVotes, rank }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  const percentage =
+    totalVotes > 0 ? (candidate.votes / totalVotes) * 100 : 0;
 
   return (
     <article className="candidate-score-card">
-      <div className="candidate-score-photo">
-        {candidate.image_url && !imageFailed ? (
-          <img
-            src={candidate.image_url}
-            alt={`Illustrative portrait for ${candidate.candidate_name}`}
-            loading="lazy"
-            onError={() => setImageFailed(true)}
-          />
-        ) : (
-          <div className="candidate-score-placeholder">
-            {initials}
-          </div>
+      <div className="candidate-card-topline">
+        <span className="candidate-card-rank">
+          CANDIDATE {String(rank).padStart(2, "0")}
+        </span>
+
+        {candidate.party_abbreviation && (
+          <span className="candidate-party-badge">
+            {candidate.party_abbreviation}
+          </span>
         )}
       </div>
 
-      <div className="candidate-score-info">
-        <h3>{candidate.candidate_name}</h3>
+      <div className="candidate-card-profile">
+        <div className="candidate-score-photo">
+          {candidate.image_url && !imageFailed ? (
+            <img
+              src={candidate.image_url}
+              alt={candidate.candidate_name || "Candidate portrait"}
+              loading="lazy"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <div className="candidate-score-placeholder">
+              {getInitials(candidate.candidate_name)}
+            </div>
+          )}
+        </div>
 
-        <p className="candidate-score-party">
-          {candidate.party_name || "Party not recorded"}
-          {candidate.party_abbreviation
-            ? ` (${candidate.party_abbreviation})`
-            : ""}
-        </p>
+        <div className="candidate-profile-details">
+          <h3>{candidate.candidate_name || "Name not recorded"}</h3>
 
-        <div className="candidate-score-percentage">
-          {percentage.toFixed(2)}%
+          <p className="candidate-score-party">
+            {candidate.party_name || "Political party not recorded"}
+          </p>
+
+          {candidate.party_abbreviation && (
+            <span className="candidate-party-name">
+              Party code: {candidate.party_abbreviation}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="candidate-vote-block">
+        <span className="candidate-vote-label">Total votes recorded</span>
+
+        <strong className="candidate-vote-total">
+          {formatNumber(candidate.votes)}
+        </strong>
+
+        <div className="candidate-share-row">
+          <span>Share of recorded candidate votes</span>
+          <strong>{percentage.toFixed(2)}%</strong>
         </div>
 
         <div
@@ -139,23 +108,43 @@ function CandidateCard({ candidate, percentage, isDemo }) {
         >
           <div
             className="candidate-score-fill"
-            style={{
-              width: `${Math.min(100, Math.max(0, percentage))}%`,
-            }}
+            style={{ width: `${Math.min(100, percentage)}%` }}
           />
         </div>
+      </div>
 
-        <p className="candidate-score-votes">
-          {Number(candidate.votes_count).toLocaleString()} votes
-        </p>
-
-        {isDemo && (
-          <span className="candidate-demo-caption">
-            Illustrative demo data
-          </span>
-        )}
+      <div className="candidate-card-footer">
+        <span>
+          <span className="candidate-status-dot" />
+          Published records
+        </span>
+        <span>{candidate.pollingUnits.toLocaleString()} units</span>
       </div>
     </article>
+  );
+}
+
+function ElectionSummary({ election, totalVotes }) {
+  return (
+    <div className="results-overview-grid">
+      <article className="results-overview-card">
+        <span>Total candidate votes</span>
+        <strong>{formatNumber(totalVotes)}</strong>
+        <small>Across the returned published records</small>
+      </article>
+
+      <article className="results-overview-card">
+        <span>Polling units represented</span>
+        <strong>{formatNumber(election.pollingUnits)}</strong>
+        <small>Distinct units with returned candidate records</small>
+      </article>
+
+      <article className="results-overview-card">
+        <span>Candidates listed</span>
+        <strong>{formatNumber(election.candidates.length)}</strong>
+        <small>From the published API response</small>
+      </article>
+    </div>
   );
 }
 
@@ -163,172 +152,283 @@ export default function Results() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [selectedElection, setSelectedElection] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const loadResults = useCallback(async (signal) => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_URL}/public-results`, {
+        signal,
+        headers: { Accept: "application/json" },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Unable to load published election results."
+        );
+      }
+
+      setResults(Array.isArray(data.results) ? data.results : []);
+      setLastUpdated(new Date());
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        setError(err.message || "Unable to load election results.");
+      }
+    } finally {
+      if (!signal.aborted) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    async function loadResults() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await fetch(
-          `${API_URL}/public-results`,
-          {
-            signal: controller.signal,
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.message || "Unable to load election results."
-          );
-        }
-
-        setResults(
-          Array.isArray(data.results) ? data.results : []
-        );
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(
-            err.message || "Unable to load election results."
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadResults();
+    loadResults(controller.signal);
 
     return () => controller.abort();
-  }, []);
+  }, [loadResults, refreshKey]);
 
-  // Show demo cards only on the local development server,
-  // when the API succeeds but returns no published results.
-  const isDemo =
-    import.meta.env.DEV &&
-    !loading &&
-    !error &&
-    results.length === 0;
+  // Aggregate the candidate rows across polling units for each election.
+  const elections = useMemo(() => {
+    const electionMap = new Map();
 
-  const displayResults = isDemo ? demoResults : results;
+    for (const row of results) {
+      const electionKey = String(
+        row.election_id ?? row.election_name ?? "unknown-election"
+      );
 
-  const pollingUnits = useMemo(() => {
-    const groups = new Map();
-
-    for (const result of displayResults) {
-      const key = `${result.election_id}-${result.polling_unit_id}`;
-
-      if (!groups.has(key)) {
-        groups.set(key, {
-          key,
-          electionName: result.election_name,
-          electionDate: result.election_date,
-          electionType: result.election_type,
-          country: result.country,
-          pollingUnitName: result.polling_unit_name,
-          pollingUnitCode: result.polling_unit_code,
-          state: result.state_name,
-          lga: result.lga_name,
-          ward: result.ward_name,
-          candidates: [],
+      if (!electionMap.has(electionKey)) {
+        electionMap.set(electionKey, {
+          id: electionKey,
+          name: row.election_name || "Election results",
+          type: row.election_type || "Election",
+          date: row.election_date || null,
+          country: row.country || "Country not recorded",
+          candidateMap: new Map(),
+          pollingUnitSet: new Set(),
         });
       }
 
-      groups.get(key).candidates.push(result);
-    }
+      const election = electionMap.get(electionKey);
 
-    return Array.from(groups.values()).map((group) => {
-      const candidates = group.candidates
-        .map((candidate) => ({
-          ...candidate,
-          votes_count: Math.max(
-            0,
-            Number(candidate.votes_count) || 0
-          ),
-        }))
-        .sort((a, b) => b.votes_count - a.votes_count);
+      const unitKey =
+        row.polling_unit_id != null
+          ? String(row.polling_unit_id)
+          : row.polling_unit_code || null;
 
-      const totalVotes = candidates.reduce(
-        (sum, candidate) => sum + candidate.votes_count,
-        0
+      if (unitKey) election.pollingUnitSet.add(unitKey);
+
+      const candidateKey = String(
+        row.candidate_id ??
+          `${row.candidate_name || "unknown"}-${row.party_abbreviation || ""}`
       );
 
-      return {
-        ...group,
-        totalVotes,
-        candidates: candidates.map((candidate) => ({
-          ...candidate,
-          percentage:
-            totalVotes > 0
-              ? (candidate.votes_count / totalVotes) * 100
-              : 0,
-        })),
-      };
-    });
-  }, [displayResults]);
+      if (!election.candidateMap.has(candidateKey)) {
+        election.candidateMap.set(candidateKey, {
+          candidate_id: candidateKey,
+          candidate_name: row.candidate_name || "Name not recorded",
+          party_name: row.party_name || "",
+          party_abbreviation: row.party_abbreviation || "",
+          image_url: row.image_url || "",
+          votes: 0,
+          pollingUnitSet: new Set(),
+        });
+      }
 
-  const activeUnit = pollingUnits[0];
+      const candidate = election.candidateMap.get(candidateKey);
+
+      // Sum this candidate's published vote count across polling units.
+      candidate.votes += Math.max(0, Number(row.votes_count) || 0);
+
+      if (unitKey) candidate.pollingUnitSet.add(unitKey);
+
+      // Fill missing optional details if later records contain them.
+      if (!candidate.image_url && row.image_url) {
+        candidate.image_url = row.image_url;
+      }
+      if (!candidate.party_name && row.party_name) {
+        candidate.party_name = row.party_name;
+      }
+      if (!candidate.party_abbreviation && row.party_abbreviation) {
+        candidate.party_abbreviation = row.party_abbreviation;
+      }
+    }
+
+    return Array.from(electionMap.values())
+      .map((election) => {
+        const candidates = Array.from(election.candidateMap.values())
+          .map((candidate) => ({
+            ...candidate,
+            pollingUnits: candidate.pollingUnitSet.size,
+          }))
+          .sort((a, b) => b.votes - a.votes);
+
+        const totalVotes = candidates.reduce(
+          (sum, candidate) => sum + candidate.votes,
+          0
+        );
+
+        return {
+          id: election.id,
+          name: election.name,
+          type: election.type,
+          date: election.date,
+          country: election.country,
+          pollingUnits: election.pollingUnitSet.size,
+          candidates,
+          totalVotes,
+        };
+      })
+      .sort((a, b) => {
+        const dateA = a.date ? new Date(a.date).getTime() : 0;
+        const dateB = b.date ? new Date(b.date).getTime() : 0;
+        return dateB - dateA;
+      });
+  }, [results]);
+
+  const visibleElections = useMemo(() => {
+    return elections
+      .filter(
+        (election) =>
+          selectedElection === "all" || election.id === selectedElection
+      )
+      .map((election) => {
+        const term = searchTerm.trim().toLowerCase();
+
+        if (!term) return election;
+
+        return {
+          ...election,
+          candidates: election.candidates.filter((candidate) =>
+            [
+              candidate.candidate_name,
+              candidate.party_name,
+              candidate.party_abbreviation,
+            ]
+              .join(" ")
+              .toLowerCase()
+              .includes(term)
+          ),
+        };
+      });
+  }, [elections, selectedElection, searchTerm]);
 
   return (
     <main className="results-page">
-      {/* Hero section */}
       <section className="results-hero">
         <div className="results-container">
           <SectionLabel>PUBLIC ELECTION DATA</SectionLabel>
 
-          <h1>Election Results</h1>
+          <div className="results-hero-grid">
+            <div>
+              <span className="results-eyebrow">
+                BALLOTLENS INTERNATIONAL
+              </span>
 
-          <p className="results-hero-subtitle">
-            Transparent results. Verified evidence. Every vote matters.
-          </p>
+              <h1>Live Election Results</h1>
 
-          {activeUnit && (
-            <div className="results-election-meta">
-              <strong>
-                {activeUnit.electionType || "Election"} ·{" "}
-                {activeUnit.country}
-              </strong>
+              <p className="results-hero-subtitle">
+                Compare candidates, follow published vote totals, and
+                examine election data backed by evidence.
+              </p>
 
-              <span className="results-meta-divider">|</span>
+              <div className="results-hero-status">
+                <span className="candidate-status-dot" />
+                {loading
+                  ? "Retrieving published records..."
+                  : error
+                    ? "Results connection unavailable"
+                    : "Showing published records"}
+              </div>
+            </div>
 
+            <div className="results-hero-side">
+              <span className="results-hero-side-label">
+                ELECTION TRANSPARENCY
+              </span>
+              <strong>Every result deserves evidence.</strong>
               <span>
-                {isDemo ? "Demo preview" : "Published"}:{" "}
-                {formatDate(activeUnit.electionDate)}
+                Candidate totals are calculated from records returned by
+                the BallotLens public-results API.
               </span>
             </div>
-          )}
-
-          <div className="results-trust-note">
-            <span className="results-trust-dot" />
-
-            {isDemo
-              ? "DEMO PREVIEW — fictional candidates, portraits, and vote totals. Not official results."
-              : "Only published result sheets with verified candidate results are displayed."}
           </div>
-
-          {isDemo && (
-            <div className="results-demo-banner">
-              DEMO PREVIEW — NOT OFFICIAL RESULTS
-            </div>
-          )}
         </div>
       </section>
 
-      {/* Results content */}
       <section className="results-content results-container">
+        <div className="results-toolbar">
+          <div>
+            <span className="results-section-kicker">THE RESULTS BOARD</span>
+            <h2>Compare candidates</h2>
+            <p>
+              Each candidate has an individual card, arranged side by side
+              for easier comparison.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="results-refresh-button"
+            onClick={() => setRefreshKey((key) => key + 1)}
+            disabled={loading}
+          >
+            <span aria-hidden="true">↻</span>
+            {loading ? "Refreshing..." : "Refresh results"}
+          </button>
+        </div>
+
+        {lastUpdated && !error && (
+          <p className="results-last-updated">
+            Last successfully retrieved:{" "}
+            {lastUpdated.toLocaleTimeString("en-NG", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            })}
+          </p>
+        )}
+
+        {!loading && !error && elections.length > 0 && (
+          <div className="results-filters">
+            <label className="results-filter-field">
+              <span>Election</span>
+              <select
+                value={selectedElection}
+                onChange={(event) => setSelectedElection(event.target.value)}
+              >
+                <option value="all">All elections</option>
+                {elections.map((election) => (
+                  <option key={election.id} value={election.id}>
+                    {election.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="results-filter-field results-search-field">
+              <span>Search candidate or party</span>
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Enter candidate or party name"
+              />
+            </label>
+          </div>
+        )}
+
         {loading && (
           <div className="results-state">
             <div className="results-loader" />
-            <h2>Loading election results</h2>
-            <p>
-              Please wait while published results are retrieved.
-            </p>
+            <h2>Loading published results</h2>
+            <p>Retrieving candidate and polling-unit records.</p>
           </div>
         )}
 
@@ -336,165 +436,115 @@ export default function Results() {
           <div className="results-state results-error">
             <h2>Results temporarily unavailable</h2>
             <p>{error}</p>
-
             <button
               type="button"
               className="results-retry-button"
-              onClick={() => window.location.reload()}
+              onClick={() => setRefreshKey((key) => key + 1)}
             >
               Try again
             </button>
           </div>
         )}
 
-        {!loading && !error && pollingUnits.length === 0 && (
+        {!loading && !error && elections.length === 0 && (
           <div className="results-state">
             <div className="results-empty-icon">📊</div>
-
-            <h2>Published results will appear here</h2>
-
+            <h2>No published results yet</h2>
             <p>
-              Candidate scorecards will appear once result sheets
-              have been published and their candidate results
-              verified.
+              Candidate cards will appear when verified results are
+              published and returned by the public-results API.
             </p>
           </div>
         )}
 
         {!loading &&
           !error &&
-          pollingUnits.map((unit) => (
-            <section
-              className="polling-result-section"
-              key={unit.key}
-            >
-              <div className="polling-result-heading">
+          visibleElections.map((election) => (
+            <section className="results-election-board" key={election.id}>
+              <div className="results-election-heading">
                 <div>
-                  <span
-                    className={
-                      isDemo
-                        ? "results-status results-status-demo"
-                        : "results-status"
-                    }
-                  >
-                    {isDemo ? "DEMO PREVIEW" : "VERIFIED RESULTS"}
+                  <span className="results-status">
+                    PUBLISHED DATA
                   </span>
-
-                  <h2>{unit.electionName}</h2>
-
+                  <h2>{election.name}</h2>
                   <p>
                     {[
-                      unit.pollingUnitName,
-                      unit.ward,
-                      unit.lga,
-                      unit.state,
-                      unit.country,
+                      election.type,
+                      election.country,
+                      formatDate(election.date),
                     ]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-
-                  {unit.pollingUnitCode && (
-                    <p className="polling-unit-code">
-                      Polling unit: {unit.pollingUnitCode}
-                    </p>
-                  )}
                 </div>
 
-                <div className="polling-result-total">
-                  <strong>
-                    {unit.totalVotes.toLocaleString()}
-                  </strong>
-
-                  <span>
-                    {isDemo ? "Demo votes" : "Votes recorded"}
-                  </span>
+                <div className="results-election-heading-mark">
+                  <span>BL</span>
+                  <div>
+                    <strong>BallotLens</strong>
+                    <small>Evidence-led results</small>
+                  </div>
                 </div>
               </div>
 
-              <div className="candidate-results-layout">
+              <ElectionSummary
+                election={election}
+                totalVotes={election.totalVotes}
+              />
+
+              {election.candidates.length > 0 ? (
                 <div className="candidate-score-grid">
-                  {unit.candidates.map((candidate) => (
+                  {election.candidates.map((candidate, index) => (
                     <CandidateCard
                       key={candidate.candidate_id}
                       candidate={candidate}
-                      percentage={candidate.percentage}
-                      isDemo={isDemo}
+                      totalVotes={election.totalVotes}
+                      rank={index + 1}
                     />
                   ))}
                 </div>
+              ) : (
+                <div className="results-state results-filter-empty">
+                  <h3>No matching candidates</h3>
+                  <p>Try a different candidate or party name.</p>
+                </div>
+              )}
 
-                <aside className="results-summary-card">
-                  <h3>Election Summary</h3>
-
-                  <dl>
-                    <div>
-                      <dt>Election date</dt>
-                      <dd>{formatDate(unit.electionDate)}</dd>
-                    </div>
-
-                    <div>
-                      <dt>Coverage</dt>
-                      <dd>
-                        {[
-                          unit.country,
-                          unit.state,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") || "Not recorded"}
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt>Polling unit</dt>
-                      <dd>
-                        {unit.pollingUnitCode || "Not recorded"}
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt>Status</dt>
-                      <dd>
-                        <span
-                          className={
-                            isDemo
-                              ? "results-summary-status results-summary-status-demo"
-                              : "results-summary-status"
-                          }
-                        >
-                          {isDemo ? "Demo only" : "Published"}
-                        </span>
-                      </dd>
-                    </div>
-                  </dl>
-                </aside>
+              <div className="results-method-note">
+                <strong>Understanding these figures</strong>
+                <p>
+                  Percentages are calculated from the candidate vote
+                  totals returned for this election. They should not be
+                  treated as official national vote shares unless the API
+                  includes complete, comparable records for the relevant
+                  election. Polling-unit coverage counts distinct units
+                  represented in the returned records.
+                </p>
               </div>
-
-              <p className="results-method-note">
-                {isDemo
-                  ? "These fictional names, portraits, and vote totals exist only to preview the page design. They are not real candidates or election results."
-                  : "Vote percentages are calculated from the candidate votes returned for this polling unit. They may not represent the official valid-vote percentage if candidate records are incomplete."}
-              </p>
             </section>
           ))}
 
-        {!loading &&
-          !error &&
-          !isDemo &&
-          pollingUnits.length > 0 && (
-            <div className="results-evidence-footer">
-              <div>
-                <strong>Transparency through evidence</strong>
-                <span>
-                  Published results are linked to reviewed result sheets.
-                </span>
-              </div>
+        {!loading && !error && visibleElections.length === 0 && elections.length > 0 && (
+          <div className="results-state">
+            <h2>No election matches this filter</h2>
+            <p>Choose another election to view its published candidate cards.</p>
+          </div>
+        )}
 
-              <span className="results-evidence-label">
-                Verified publication
+        {!loading && !error && elections.length > 0 && (
+          <footer className="results-evidence-footer">
+            <div>
+              <strong>Transparency through evidence</strong>
+              <span>
+                Use published records as the starting point for
+                understanding election outcomes.
               </span>
             </div>
-          )}
+            <span className="results-evidence-label">
+              BallotLens International
+            </span>
+          </footer>
+        )}
       </section>
     </main>
   );

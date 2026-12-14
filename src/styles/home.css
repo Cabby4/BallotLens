@@ -1062,3 +1062,247 @@
     justify-content: center;
   }
 }
+
+
+/* =========================================
+   BALLOTLENS HOME — ONE CONTINUOUS BACKGROUND
+   Uses the original /election.jpg image
+========================================= */
+
+.home-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #ffffff;
+
+  background-color: #071a35;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(7, 26, 53, 0.40) 0%,
+      rgba(7, 26, 53, 0.66) 35%,
+      rgba(7, 26, 53, 0.76) 70%,
+      rgba(7, 26, 53, 0.88) 100%
+    ),
+    url("/election.jpg");
+
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Let the shared background show through every section */
+
+.home-page .bl-hero,
+.home-page .bl-countdown-section,
+.home-page .bl-agent-join-section,
+.home-page .bl-intro-section,
+.home-page .bl-pillars-section,
+.home-page .bl-closing-section {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Preserve the hero's existing spacing and layout */
+
+.home-page .bl-hero {
+  position: relative;
+}
+
+/* Keep the content panels readable over the image */
+
+.home-page .bl-countdown-content,
+.home-page .bl-countdown-unit,
+.home-page .bl-agent-join-card,
+.home-page .bl-pillar-card {
+  background: rgba(7, 26, 53, 0.76) !important;
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Text colors */
+
+.home-page .bl-countdown-heading h2,
+.home-page .bl-countdown-number,
+.home-page .bl-countdown-finished,
+.home-page .bl-agent-join-copy h2,
+.home-page .bl-intro-section h2,
+.home-page .bl-pillars-heading h2,
+.home-page .bl-pillar-card h3,
+.home-page .bl-closing-section h2 {
+  color: #ffffff;
+}
+
+.home-page .bl-countdown-heading p,
+.home-page .bl-countdown-note,
+.home-page .bl-agent-join-copy p,
+.home-page .bl-intro-copy p,
+.home-page .bl-pillars-heading > p,
+.home-page .bl-pillar-card p {
+  color: #e0e8f2;
+}
+
+.home-page .bl-section-label,
+.home-page .bl-countdown-unit > span,
+.home-page .bl-intro-section h2 span,
+.home-page .bl-agent-join-copy h2 span {
+  color: #e5c578;
+}
+
+/* Keep links visible */
+
+.home-page .bl-pillar-card a,
+.home-page .bl-text-link,
+.home-page .bl-countdown-link {
+  color: #f0d99e;
+}
+
+.home-page .bl-agent-join-actions .bl-btn-outline {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.home-page .bl-agent-join-actions .bl-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Mobile background behavior */
+
+@media (max-width: 760px) {
+  .home-page {
+    background-attachment: scroll;
+    background-position: center top;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page {
+    background-attachment: scroll;
+  }
+}
+
+
+/* ==========================================
+   BALLOTLENS HOME — BACKGROUND & SECTION FIX
+========================================== */
+
+.home-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #071a35;
+
+  /* Keep the original election image and reveal its VOTE lettering */
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(7, 26, 53, 0.18) 0%,
+      rgba(7, 26, 53, 0.38) 35%,
+      rgba(7, 26, 53, 0.52) 70%,
+      rgba(7, 26, 53, 0.66) 100%
+    ),
+    url("/election.jpg");
+
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Make every homepage section share the same background */
+.home-page .bl-hero,
+.home-page .bl-countdown-section,
+.home-page .bl-agent-join-section,
+.home-page .bl-intro-section,
+.home-page .bl-pillars-section,
+.home-page .bl-closing-section {
+  background: transparent !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+/* Remove decorative section divider lines */
+.home-page .bl-hero::before,
+.home-page .bl-hero::after,
+.home-page .bl-countdown-section::before,
+.home-page .bl-countdown-section::after,
+.home-page .bl-agent-join-section::before,
+.home-page .bl-agent-join-section::after,
+.home-page .bl-intro-section::before,
+.home-page .bl-intro-section::after,
+.home-page .bl-pillars-section::before,
+.home-page .bl-pillars-section::after,
+.home-page .bl-closing-section::before,
+.home-page .bl-closing-section::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Keep text readable over the image */
+.home-page .bl-countdown-content,
+.home-page .bl-countdown-unit,
+.home-page .bl-agent-join-card,
+.home-page .bl-pillar-card {
+  background: rgba(7, 26, 53, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* White headings */
+.home-page .bl-countdown-heading h2,
+.home-page .bl-countdown-number,
+.home-page .bl-countdown-finished,
+.home-page .bl-agent-join-copy h2,
+.home-page .bl-intro-section h2,
+.home-page .bl-pillars-heading h2,
+.home-page .bl-pillar-card h3,
+.home-page .bl-closing-section h2 {
+  color: #ffffff;
+}
+
+/* Supporting text */
+.home-page .bl-countdown-heading p,
+.home-page .bl-countdown-note,
+.home-page .bl-agent-join-copy p,
+.home-page .bl-intro-copy p,
+.home-page .bl-pillars-heading > p,
+.home-page .bl-pillar-card p {
+  color: #e8edf5;
+}
+
+/* BallotLens gold accents */
+.home-page .bl-section-label,
+.home-page .bl-countdown-unit > span,
+.home-page .bl-intro-section h2 span,
+.home-page .bl-agent-join-copy h2 span {
+  color: #e5c578;
+}
+
+/* Links remain visible */
+.home-page .bl-pillar-card a,
+.home-page .bl-text-link,
+.home-page .bl-countdown-link {
+  color: #f0d99e;
+}
+
+/* Mobile background behavior */
+@media (max-width: 760px) {
+  .home-page {
+    background-attachment: scroll;
+    background-position: center center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page {
+    background-attachment: scroll;
+  }
+}
