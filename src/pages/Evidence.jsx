@@ -1,300 +1,635 @@
 
-import { useMemo, useState } from "react";
-import SectionLabel from "../components/SectionLabel";
+import { useEffect, useMemo, useState } from "react";
+import "../styles/evidence.css";
 
-const demoEvidence = [
-  {
-    id: "DEMO-001",
-    title: "Polling unit result sheet",
-    election: "Presidential election",
-    location: "Location not assigned",
-    evidenceType: "Result document",
-    status: "Awaiting review",
-    description:
-      "Demonstration record showing how a result document may be catalogued before its source and authenticity are assessed.",
-  },
-  {
-    id: "DEMO-002",
-    title: "Accreditation data record",
-    election: "Presidential election",
-    location: "Location not assigned",
-    evidenceType: "Accreditation data",
-    status: "Awaiting review",
-    description:
-      "Demonstration record for organizing accreditation information and recording its provenance.",
-  },
-  {
-    id: "DEMO-003",
-    title: "Election record source reference",
-    election: "Election record not assigned",
-    location: "Location not assigned",
-    evidenceType: "Source reference",
-    status: "Source details needed",
-    description:
-      "Demonstration record showing where a source URL, access route, permission status, and collection date will be documented.",
-  },
-];
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5001/api"
+).replace(/\/+$/, "");
 
-const statusOptions = [
-  "All statuses",
-  "Awaiting review",
-  "Source details needed",
-];
+function firstValue(record, keys, fallback = "") {
+  for (const key of keys) {
+    const value = record?.[key];
 
-const evidenceTypes = [
-  "All types",
-  "Result document",
-  "Accreditation data",
-  "Source reference",
-];
+    if (value !== undefined && value !== null && value !== "") {
+      return value;
+    }
+  }
 
-function EvidenceStatus({ status }) {
-  const statusClass =
-    status === "Awaiting review" ? "awaiting" : "needs-source";
+  return fallback;
+}
+
+function formatNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toLocaleString() : "—";
+}
+
+function normalizeRecord(record, index) {
+  const election = firstValue(record, [
+    "election_name",
+    "election_title",
+    "election",
+  ], "Election not specified");
+
+  const candidate = firstValue(record, [
+    "candidate_name",
+    "full_name",
+    "candidate",
+  ], "Candidate not specified");
+
+  const party = firstValue(record, [
+    "party_name",
+    "party_abbreviation",
+    "party",
+  ], "Party not specified");
+
+  const pollingUnit = firstValue(record, [
+    "polling_unit_name",
+    "polling_unit",
+    "unit_name",
+  ], "Polling unit not specified");
+
+  const state = firstValue(record, ["state_name", "state"], "");
+  const lga = firstValue(record, [
+    "lga_name",
+    "local_government_area",
+    "lga",
+  ], "");
+  const ward = firstValue(record, ["ward_name", "ward"], "");
+
+  const status = firstValue(record, [
+    "verification_status",
+    "result_sheet_status",
+    "status",
+  ], "verified");
+
+  const publishedAt = firstValue(record, [
+    "published_at",
+    "reviewed_at",
+    "created_at",
+  ], "");
+
+  return {
+    id: String(firstValue(record, [
+      "candidate_result_id",
+      "result_id",
+      "id",
+    ], `record-${index + 1}`)),
+    election: String(election),
+    candidate: String(candidate),
+    party: String(party),
+    pollingUnit: String(pollingUnit),
+    state: String(state),
+    lga: String(lga),
+    ward: String(ward),
+    location: [ward, lga, state].filter(Boolean).join(", ") ||
+      "Location not provided",
+    votes: firstValue(record, [
+      "votes",
+      "vote_count",
+      "votes_count",
+      "total_votes",
+    ], null),
+    status: String(status).toLowerCase(),
+    publishedAt,
+    raw: record,
+  };
+}
+
+function isVerified(record) {
+  return record.status === "verified" &&
+    (
+      !record.raw.result_sheet_status ||
+      String(record.raw.result_sheet_status).toLowerCase() === "published"
+    );
+}
+
+function StatusBadge({ record }) {
+  const verified = isVerified(record);
 
   return (
-    <span className={`evidence-status ${statusClass}`}>
-      <span aria-hidden="true">●</span>
-      {status}
+    <span className={`ev-status ${verified ? "is-verified" : "is-other"}`}>
+      <span className="ev-status-dot" />
+      {verified ? "Verified record" : record.status.replaceAll("_", " ")}
     </span>
   );
 }
 
-export default function Evidence() {
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All statuses");
-  const [typeFilter, setTypeFilter] = useState("All types");
+function MetricCard({ label, value, detail, icon }) {
+  return (
+    <article className="ev-metric-card">
+      <div className="ev-metric-top">
+        <span>{label}</span>
+        <span className="ev-metric-icon" aria-hidden="true">{icon}</span>
+      </div>
+      <strong>{value}</strong>
+      <p>{detail}</p>
+    </article>
+  );
+}
 
-  const filteredEvidence = useMemo(() => {
+function EvidenceIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 3.75h7l4.25 4.5v12H7a2 2 0 0 1-2-2v-12a2.5 2.5 0 0 1 2-2.5Z" />
+      <path d="M14 4v5h4M8.5 13h6M8.5 16.5h6" />
+    </svg>
+  );
+}
+
+export default function Evidence() {
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [electionFilter, setElectionFilter] = useState("all");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadRecords() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(`${API_URL}/public-results`, {
+          signal: controller.signal,
+          headers: { Accept: "application/json" },
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            `The public records service returned HTTP ${response.status}.`
+          );
+        }
+
+        const payload = await response.json();
+
+        const list = Array.isArray(payload)
+          ? payload
+          : payload.results ??
+            payload.data ??
+            payload.records ??
+            [];
+
+        if (!Array.isArray(list)) {
+          throw new Error(
+            "The public records endpoint returned an unexpected response."
+          );
+        }
+
+        setRecords(list.map(normalizeRecord));
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message || "Unable to load public records.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadRecords();
+
+    return () => controller.abort();
+  }, [refreshKey]);
+
+  const elections = useMemo(
+    () => [...new Set(records.map((record) => record.election))].sort(),
+    [records]
+  );
+
+  const verifiedRecords = useMemo(
+    () => records.filter(isVerified),
+    [records]
+  );
+
+  const filteredRecords = useMemo(() => {
     const term = search.trim().toLowerCase();
 
-    return demoEvidence.filter((record) => {
-      const matchesSearch =
-        !term ||
-        [
-          record.id,
-          record.title,
-          record.election,
-          record.location,
-          record.evidenceType,
-          record.description,
-        ].some((value) => value.toLowerCase().includes(term));
+    return records.filter((record) => {
+      const searchable = [
+        record.id,
+        record.election,
+        record.candidate,
+        record.party,
+        record.pollingUnit,
+        record.location,
+        record.state,
+        record.lga,
+        record.ward,
+      ].join(" ").toLowerCase();
+
+      const matchesSearch = !term || searchable.includes(term);
+      const matchesElection =
+        electionFilter === "all" || record.election === electionFilter;
 
       const matchesStatus =
-        statusFilter === "All statuses" ||
-        record.status === statusFilter;
+        statusFilter === "all" ||
+        (statusFilter === "verified" && isVerified(record)) ||
+        (statusFilter === "other" && !isVerified(record));
 
-      const matchesType =
-        typeFilter === "All types" ||
-        record.evidenceType === typeFilter;
-
-      return matchesSearch && matchesStatus && matchesType;
+      return matchesSearch && matchesElection && matchesStatus;
     });
-  }, [search, statusFilter, typeFilter]);
+  }, [records, search, electionFilter, statusFilter]);
+
+  const uniquePollingUnits = useMemo(
+    () => new Set(
+      verifiedRecords
+        .filter((record) => record.pollingUnit !== "Polling unit not specified")
+        .map((record) => `${record.election}-${record.pollingUnit}-${record.location}`)
+    ).size,
+    [verifiedRecords]
+  );
+
+  const verifiedVotes = useMemo(
+    () => verifiedRecords.reduce((total, record) => {
+      const votes = Number(record.votes);
+      return total + (Number.isFinite(votes) ? votes : 0);
+    }, 0),
+    [verifiedRecords]
+  );
 
   function clearFilters() {
     setSearch("");
-    setStatusFilter("All statuses");
-    setTypeFilter("All types");
+    setElectionFilter("all");
+    setStatusFilter("all");
   }
 
   return (
-    <main className="evidence-page">
-      <section className="evidence-hero">
-        <div className="container">
-          <SectionLabel>EVIDENCE EXPLORER</SectionLabel>
+    <main className="evidence-dashboard">
+      <aside className="ev-sidebar">
+        <a href="/" className="ev-brand" aria-label="BallotLens home">
+          <img
+            src="/ballotlens-international-logo.png"
+            alt=""
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
+            }}
+          />
+          <span>
+            <strong>BallotLens</strong>
+            <small>INTERNATIONAL</small>
+          </span>
+        </a>
 
-          <h1>
-            Every finding starts with <span>evidence.</span>
-          </h1>
+        <div className="ev-sidebar-label">WORKSPACE</div>
 
-          <p>
-            Explore how election documents, source references, and
-            supporting records can be organized, assessed, and reviewed.
-          </p>
+        <nav className="ev-sidebar-nav" aria-label="Evidence navigation">
+          <a href="#ev-overview" className="active">
+            <span>▦</span> Overview
+          </a>
+          <a href="#ev-records">
+            <span>▤</span> Public records
+          </a>
+          <a href="#ev-coverage">
+            <span>◎</span> Geographic coverage
+          </a>
+          <a href="/methodology">
+            <span>≡</span> Methodology
+          </a>
+        </nav>
 
-          <div className="evidence-disclaimer">
-            <span aria-hidden="true">ⓘ</span>
-            <div>
-              <strong>Demonstration mode</strong>
-              <p>
-                Every record shown on this page is illustrative interface
-                content. These are not actual election records or verified
-                findings.
-              </p>
-            </div>
+        <div className="ev-sidebar-label">RECORD STATUS</div>
+
+        <button
+          type="button"
+          className={`ev-sidebar-filter ${statusFilter === "all" ? "selected" : ""}`}
+          onClick={() => setStatusFilter("all")}
+        >
+          <span className="ev-filter-dot all-dot" /> All records
+          <span className="ev-sidebar-count">{records.length}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`ev-sidebar-filter ${statusFilter === "verified" ? "selected" : ""}`}
+          onClick={() => setStatusFilter("verified")}
+        >
+          <span className="ev-filter-dot green-dot" /> Verified
+          <span className="ev-sidebar-count">{verifiedRecords.length}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`ev-sidebar-filter ${statusFilter === "other" ? "selected" : ""}`}
+          onClick={() => setStatusFilter("other")}
+        >
+          <span className="ev-filter-dot amber-dot" /> Other statuses
+          <span className="ev-sidebar-count">
+            {records.length - verifiedRecords.length}
+          </span>
+        </button>
+
+        <div className="ev-sidebar-bottom">
+          <span className="ev-live-indicator" />
+          <div>
+            <strong>Public data connection</strong>
+            <small>{error ? "Connection issue" : loading ? "Connecting…" : "Public API"}</small>
           </div>
         </div>
-      </section>
+      </aside>
 
-      <section className="evidence-content">
-        <div className="container">
-          <div className="evidence-heading">
-            <div>
-              <SectionLabel>RECORD CATALOGUE</SectionLabel>
-              <h2>Explore evidence records</h2>
-              <p>
-                Search the demonstration catalogue or filter records by
-                type and review status.
-              </p>
-            </div>
-
-            <div className="evidence-count" aria-live="polite">
-              <strong>{filteredEvidence.length}</strong>
-              <span>
-                {filteredEvidence.length === 1
-                  ? "record displayed"
-                  : "records displayed"}
-              </span>
-            </div>
+      <div className="ev-main">
+        <header className="ev-topbar">
+          <div className="ev-breadcrumb">
+            <span>BallotLens</span><span>/</span><strong>Evidence explorer</strong>
           </div>
-
-          <div className="evidence-filters">
-            <div className="evidence-search-field">
-              <label htmlFor="evidence-search">Search records</label>
-              <input
-                id="evidence-search"
-                type="search"
-                placeholder="Search title, ID, election..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="evidence-type">Evidence type</label>
-              <select
-                id="evidence-type"
-                value={typeFilter}
-                onChange={(event) => setTypeFilter(event.target.value)}
-              >
-                {evidenceTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="evidence-status">Review status</label>
-              <select
-                id="evidence-status"
-                value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
-              >
-                {statusOptions.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
-            </div>
-
+          <div className="ev-topbar-right">
+            <span className="ev-public-pill">
+              <span /> Public records
+            </span>
             <button
-              className="evidence-clear-button"
               type="button"
-              onClick={clearFilters}
+              className="ev-refresh-button"
+              onClick={() => setRefreshKey((key) => key + 1)}
+              disabled={loading}
             >
-              Clear filters
+              ↻ <span>Refresh</span>
             </button>
           </div>
+        </header>
 
-          <div className="evidence-record-list">
-            {filteredEvidence.length > 0 ? (
-              filteredEvidence.map((record) => (
-                <article className="evidence-record" key={record.id}>
-                  <div className="evidence-record-icon" aria-hidden="true">
-                    {record.evidenceType === "Result document"
-                      ? "▤"
-                      : record.evidenceType === "Accreditation data"
-                        ? "▦"
-                        : "⌁"}
-                  </div>
+        <section className="ev-content" id="ev-overview">
+          <div className="ev-page-heading">
+            <div>
+              <div className="ev-eyebrow">
+                <span className="ev-eyebrow-line" />
+                ELECTION INTELLIGENCE
+              </div>
+              <h1>Evidence <span>&amp; records.</span></h1>
+              <p>
+                Explore published election results backed by verified
+                candidate records in the BallotLens database.
+              </p>
+            </div>
+            <div className="ev-updated-chip">
+              <span className="ev-live-indicator" />
+              {loading ? "Updating records" : "Connected to public API"}
+            </div>
+          </div>
 
-                  <div className="evidence-record-main">
-                    <div className="evidence-record-meta">
-                      <span>{record.id}</span>
-                      <EvidenceStatus status={record.status} />
-                    </div>
+          {error && (
+            <div className="ev-alert" role="alert">
+              <div>
+                <strong>Unable to load public records</strong>
+                <p>{error}</p>
+                <small>
+                  Check that the backend is running and the frontend API URL
+                  points to the correct server.
+                </small>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRefreshKey((key) => key + 1)}
+              >
+                Try again
+              </button>
+            </div>
+          )}
 
-                    <h3>{record.title}</h3>
-                    <p>{record.description}</p>
+          <div className="ev-metrics">
+            <MetricCard
+              label="Public records"
+              value={loading ? "—" : formatNumber(records.length)}
+              detail="Records returned by the public API"
+              icon="▤"
+            />
+            <MetricCard
+              label="Verified records"
+              value={loading ? "—" : formatNumber(verifiedRecords.length)}
+              detail="Records marked verified"
+              icon="✓"
+            />
+            <MetricCard
+              label="Polling units represented"
+              value={loading ? "—" : formatNumber(uniquePollingUnits)}
+              detail="Distinct units in verified records"
+              icon="◎"
+            />
+            <MetricCard
+              label="Votes in returned records"
+              value={loading ? "—" : formatNumber(verifiedVotes)}
+              detail="Sum of available verified vote counts"
+              icon="↗"
+            />
+          </div>
 
-                    <div className="evidence-record-details">
-                      <span>
-                        <strong>Election:</strong> {record.election}
-                      </span>
-                      <span>
-                        <strong>Location:</strong> {record.location}
-                      </span>
-                      <span>
-                        <strong>Type:</strong> {record.evidenceType}
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <div className="evidence-empty">
-                <h3>No matching records</h3>
+          <section className="ev-panel ev-records-panel" id="ev-records">
+            <div className="ev-panel-heading">
+              <div>
+                <div className="ev-eyebrow">PUBLIC DATASET</div>
+                <h2>Published election records</h2>
                 <p>
-                  Try a different search term or change your filters.
+                  Browse results that the public API makes available.
                 </p>
-                <button
-                  className="evidence-clear-button"
-                  type="button"
-                  onClick={clearFilters}
+              </div>
+              <span className="ev-result-count">
+                {loading ? "Loading…" : `${filteredRecords.length} records`}
+              </span>
+            </div>
+
+            <div className="ev-toolbar">
+              <label className="ev-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search candidate, party, polling unit…"
+                  aria-label="Search public records"
+                />
+              </label>
+
+              <label className="ev-select-wrap">
+                <span className="ev-sr-only">Filter by election</span>
+                <select
+                  value={electionFilter}
+                  onChange={(event) => setElectionFilter(event.target.value)}
                 >
-                  Reset search
-                </button>
+                  <option value="all">All elections</option>
+                  {elections.map((election) => (
+                    <option key={election} value={election}>{election}</option>
+                  ))}
+                </select>
+              </label>
+
+              <button
+                type="button"
+                className="ev-clear-button"
+                onClick={clearFilters}
+              >
+                Reset
+              </button>
+            </div>
+
+            {loading ? (
+              <div className="ev-state-panel">
+                <div className="ev-loader" />
+                <h3>Loading public records</h3>
+                <p>Retrieving the latest records from BallotLens.</p>
+              </div>
+            ) : !error && filteredRecords.length === 0 ? (
+              <div className="ev-state-panel">
+                <div className="ev-empty-icon"><EvidenceIcon /></div>
+                <h3>
+                  {records.length === 0
+                    ? "No public records available yet"
+                    : "No matching records"}
+                </h3>
+                <p>
+                  {records.length === 0
+                    ? "Published, verified results will appear here when they are available through the public API."
+                    : "Try changing your search or filters to see other records."}
+                </p>
+                {(search || statusFilter !== "all" || electionFilter !== "all") && (
+                  <button type="button" className="ev-clear-button" onClick={clearFilters}>
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="ev-record-list">
+                {filteredRecords.map((record) => (
+                  <article className="ev-record-card" key={record.id}>
+                    <div className="ev-record-icon">
+                      <EvidenceIcon />
+                    </div>
+
+                    <div className="ev-record-body">
+                      <div className="ev-record-meta">
+                        <span className="ev-record-id">RECORD #{record.id}</span>
+                        <StatusBadge record={record} />
+                      </div>
+
+                      <h3>{record.candidate}</h3>
+                      <p className="ev-record-election">{record.election}</p>
+
+                      <div className="ev-record-detail-grid">
+                        <div>
+                          <span>Political party</span>
+                          <strong>{record.party}</strong>
+                        </div>
+                        <div>
+                          <span>Polling unit</span>
+                          <strong>{record.pollingUnit}</strong>
+                        </div>
+                        <div>
+                          <span>Location</span>
+                          <strong>{record.location}</strong>
+                        </div>
+                        <div>
+                          <span>Recorded votes</span>
+                          <strong>
+                            {record.votes === null ? "Not provided" : formatNumber(record.votes)}
+                          </strong>
+                        </div>
+                      </div>
+
+                      {record.publishedAt && (
+                        <div className="ev-record-footer">
+                          <span>
+                            Date recorded: {String(record.publishedAt).slice(0, 10)}
+                          </span>
+                          <span>Source: BallotLens public records API</span>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
+          </section>
+
+          <div className="ev-bottom-grid">
+            <section className="ev-panel ev-coverage-panel" id="ev-coverage">
+              <div className="ev-panel-heading">
+                <div>
+                  <div className="ev-eyebrow">GEOGRAPHIC DISTRIBUTION</div>
+                  <h2>Record coverage</h2>
+                  <p>Verified records grouped by state when state data is available.</p>
+                </div>
+              </div>
+
+              {loading ? (
+                <p className="ev-muted-text">Loading geographic data…</p>
+              ) : (
+                (() => {
+                  const locations = new Map();
+
+                  verifiedRecords.forEach((record) => {
+                    const name = record.state || "State not provided";
+                    locations.set(name, (locations.get(name) || 0) + 1);
+                  });
+
+                  const groups = [...locations.entries()]
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 6);
+                  const max = Math.max(1, ...groups.map(([, count]) => count));
+
+                  return groups.length ? (
+                    <div className="ev-coverage-list">
+                      {groups.map(([name, count]) => (
+                        <div className="ev-coverage-row" key={name}>
+                          <div className="ev-coverage-label">
+                            <span>{name}</span><strong>{formatNumber(count)}</strong>
+                          </div>
+                          <div className="ev-coverage-track">
+                            <span style={{ width: `${(count / max) * 100}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="ev-mini-empty">
+                      Geographic coverage will appear when verified records
+                      include state information.
+                    </div>
+                  );
+                })()
+              )}
+            </section>
+
+            <section className="ev-panel ev-integrity-panel">
+              <div className="ev-panel-heading">
+                <div>
+                  <div className="ev-eyebrow">DATA INTEGRITY</div>
+                  <h2>Publication safeguards</h2>
+                </div>
+                <span className="ev-integrity-icon">✓</span>
+              </div>
+
+              <div className="ev-integrity-item">
+                <span className="ev-integrity-check">✓</span>
+                <div>
+                  <strong>Published result sheets</strong>
+                  <p>The public results endpoint restricts output to published sheets.</p>
+                </div>
+              </div>
+
+              <div className="ev-integrity-item">
+                <span className="ev-integrity-check">✓</span>
+                <div>
+                  <strong>Verified candidate records</strong>
+                  <p>Candidate results must carry a verified status to appear publicly.</p>
+                </div>
+              </div>
+
+              <div className="ev-integrity-note">
+                This page does not expose private submissions, original evidence
+                files, or unpublished review material.
+              </div>
+            </section>
           </div>
 
-          <p className="evidence-demo-footnote">
-            These demonstration records are stored in the frontend only.
-            They are not submitted evidence, and their statuses do not
-            represent actual verification decisions.
-          </p>
-        </div>
-      </section>
-
-      <section className="evidence-process">
-        <div className="container">
-          <SectionLabel>HOW REVIEW WILL WORK</SectionLabel>
-          <h2>From source to reviewed finding</h2>
-
-          <div className="evidence-process-grid">
-            <article>
-              <span>01</span>
-              <h3>Record the source</h3>
-              <p>
-                Document where a record came from, how it was obtained,
-                and any applicable reuse restrictions.
-              </p>
-            </article>
-
-            <article>
-              <span>02</span>
-              <h3>Assess the evidence</h3>
-              <p>
-                Examine authenticity, provenance, relevance,
-                completeness, and corroborating material.
-              </p>
-            </article>
-
-            <article>
-              <span>03</span>
-              <h3>Review before publication</h3>
-              <p>
-                Route significant or uncertain findings for human review,
-                with corrections and appeals handled transparently.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
+          <footer className="ev-footer">
+            <span>BallotLens International</span>
+            <span>Election evidence. Transparency. Accountability.</span>
+          </footer>
+        </section>
+      </div>
     </main>
   );
 }

@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import "./App.css";
 
 import Header from "./components/Header";
@@ -30,11 +30,18 @@ import AdminCandidates from "./pages/AdminCandidates";
 import AdminPublishedResults from "./pages/AdminPublishedResults";
 import AdminCandidateResults from "./pages/AdminCandidateResults";
 
-export default function App() {
+function AppContent() {
+  const { pathname } = useLocation();
+
+  const isAgentWorkspace =
+    pathname === "/agent/dashboard" ||
+    pathname.startsWith("/agent/");
+
   return (
-    <BrowserRouter>
+    <>
       <ScrollToHash />
-      <Header />
+
+      {!isAgentWorkspace && <Header />}
 
       <Routes>
         {/* Public Pages */}
@@ -45,72 +52,44 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/results" element={<Results />} />
 
-        {/* Election Agent Portal */}
-        <Route
-          path="/observer/signup"
-          element={<ObserverSignup />}
-        />
-        <Route
-          path="/observer/login"
-          element={<ObserverLogin />}
-        />
+        {/* Observer Portal */}
+        <Route path="/observer/signup" element={<ObserverSignup />} />
+        <Route path="/observer/login" element={<ObserverLogin />} />
 
         {/* Password Reset */}
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
-        <Route
-          path="/reset-password"
-          element={<ResetPassword />}
-        />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
-        {/* Agent Dashboard */}
+        {/* Agent Workspace */}
         <Route
           path="/agent/dashboard"
           element={<AgentDashboard />}
         />
 
         {/* Admin Pages */}
-        <Route
-          path="/admin/dashboard"
-          element={<AdminDashboard />}
-        />
-        <Route
-          path="/admin/login"
-          element={<AdminLogin />}
-        />
-        <Route
-          path="/admin/result-sheets"
-          element={<AdminResultSheets />}
-        />
-        <Route
-          path="/admin/agents"
-          element={<AdminAgents />}
-        />
-        <Route
-          path="/admin/elections"
-          element={<AdminElections />}
-        />
-        <Route
-          path="/admin/polling-units"
-          element={<AdminPollingUnits />}
-        />
-        <Route
-          path="/admin/candidates"
-          element={<AdminCandidates />}
-        />
-        <Route
-          path="/admin/results"
-          element={<AdminPublishedResults />}
-        />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/result-sheets" element={<AdminResultSheets />} />
+        <Route path="/admin/agents" element={<AdminAgents />} />
+        <Route path="/admin/elections" element={<AdminElections />} />
+        <Route path="/admin/polling-units" element={<AdminPollingUnits />} />
+        <Route path="/admin/candidates" element={<AdminCandidates />} />
+        <Route path="/admin/results" element={<AdminPublishedResults />} />
         <Route
           path="/admin/candidate-results"
           element={<AdminCandidateResults />}
         />
       </Routes>
 
-      <Footer />
+      {!isAgentWorkspace && <Footer />}
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }

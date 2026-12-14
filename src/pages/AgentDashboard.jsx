@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/agent-dashboard.css";
 
@@ -680,29 +680,12 @@ export default function AgentDashboard() {
           className="agent-brand"
           aria-label="BallotLens International home"
         >
-          <span className="agent-brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 40 40" fill="none">
-              <circle
-                cx="20"
-                cy="20"
-                r="17"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M5 20h30M20 3c5 5 7 11 7 17s-2 12-7 17M20 3c-5 5-7 11-7 17s2 12 7 17M8 10h24M8 30h24"
-                stroke="currentColor"
-                strokeWidth="1.2"
-              />
-              <path
-                d="m15 20 3.3 3.3L26 15.5"
-                stroke="#D8B15D"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
+          <span className="agent-brand-mark">
+  <img
+    src="/MainLogo.jpeg"
+    alt="BallotLens International"
+  />
+</span>
           <span className="agent-brand-copy">
             <strong>BallotLens</strong>
             <small>INTERNATIONAL</small>
@@ -757,7 +740,7 @@ export default function AgentDashboard() {
 
           <div className="agent-hero-actions">
             <a href="#agent-upload" className="agent-hero-primary">
-              Submit evidence <span aria-hidden="true">↗</span>
+              Submit evidence <span aria-hidden="true">â†—</span>
             </a>
             <a href="#agent-coverage" className="agent-hero-secondary">
               View coverage
@@ -787,7 +770,13 @@ export default function AgentDashboard() {
           </div>
         </section>
 
-        {/* Profile and approval status */}
+                <header className="agent-dashboard-header">
+          <div className="agent-dashboard-header-label">
+            <span>INTERNATIONAL ELECTION OBSERVATION</span>
+            <strong>Agent Workspace</strong>
+          </div>
+        </header>
+{/* Profile and approval status */}
         <section className="agent-profile-card">
           <div className="agent-profile-main">
             <div className="agent-avatar">{initials || "EA"}</div>
@@ -860,7 +849,7 @@ export default function AgentDashboard() {
             <article className="agent-summary-card stat-pending">
               <div className="agent-stat-top">
                 <span className="agent-card-icon" aria-hidden="true">
-                  ◷
+                  â—·
                 </span>
                 <span className="agent-stat-index">02</span>
               </div>
@@ -872,7 +861,7 @@ export default function AgentDashboard() {
             <article className="agent-summary-card stat-approved">
               <div className="agent-stat-top">
                 <span className="agent-card-icon" aria-hidden="true">
-                  ✓
+                  âœ“
                 </span>
                 <span className="agent-stat-index">03</span>
               </div>
@@ -987,7 +976,7 @@ export default function AgentDashboard() {
                           />
                         </div>
                         <small>
-                          {row.lgas.length} LGAs · {row.pollingUnits.length}{" "}
+                          {row.lgas.length} LGAs Â· {row.pollingUnits.length}{" "}
                           polling units
                         </small>
                       </div>
@@ -1065,7 +1054,7 @@ export default function AgentDashboard() {
                 been verified. BallotLens will not guess or infer locations.
               </p>
               <Link to="/evidence" className="agent-map-link">
-                Review evidence <span aria-hidden="true">↗</span>
+                Review evidence <span aria-hidden="true">â†—</span>
               </Link>
             </aside>
           </div>
@@ -1087,7 +1076,7 @@ export default function AgentDashboard() {
             >
               <div className="agent-panel-title-row">
                 <div className="agent-panel-icon" aria-hidden="true">
-                  ↑
+                  â†‘
                 </div>
                 <div>
                   <span className="agent-section-kicker">
@@ -1154,7 +1143,7 @@ export default function AgentDashboard() {
                       >
                         {election.name || election.title || `Election #${election.id}`}
                         {election.election_date
-                          ? ` — ${new Date(
+                          ? ` â€” ${new Date(
                               `${election.election_date}T00:00:00`
                             ).toLocaleDateString("en-NG")}
                             `
@@ -1329,7 +1318,7 @@ export default function AgentDashboard() {
                     }
                   >
                     {uploading ? "Submitting evidence..." : "Submit for review"}
-                    {!uploading && <span aria-hidden="true">↗</span>}
+                    {!uploading && <span aria-hidden="true">â†—</span>}
                   </button>
                   <p>
                     Your submission will not be treated as verified until it
@@ -1654,7 +1643,7 @@ export default function AgentDashboard() {
                             {sheet.polling_unit_name ||
                               `Polling Unit #${sheet.polling_unit_id || "Not specified"}`}
                             {sheet.polling_unit_code
-                              ? ` · ${sheet.polling_unit_code}`
+                              ? ` Â· ${sheet.polling_unit_code}`
                               : ""}
                           </p>
 
@@ -1662,7 +1651,7 @@ export default function AgentDashboard() {
                             <p>
                               {[sheet.state_name, sheet.lga_name]
                                 .filter(Boolean)
-                                .join(" · ")}
+                                .join(" Â· ")}
                             </p>
                           )}
 
@@ -1700,45 +1689,45 @@ export default function AgentDashboard() {
               </div>
 
               <Link to="/elections">
-                <span className="agent-quick-link-icon">◈</span>
+                <span className="agent-quick-link-icon">â—ˆ</span>
                 <span>
                   <strong>Explore elections</strong>
                   <small>Review available elections</small>
                 </span>
-                <span className="agent-quick-link-arrow">↗</span>
+                <span className="agent-quick-link-arrow">â†—</span>
               </Link>
 
               <Link to="/results">
-                <span className="agent-quick-link-icon">▥</span>
+                <span className="agent-quick-link-icon">â–¥</span>
                 <span>
                   <strong>Published results</strong>
                   <small>View available result data</small>
                 </span>
-                <span className="agent-quick-link-arrow">↗</span>
+                <span className="agent-quick-link-arrow">â†—</span>
               </Link>
 
               <Link to="/evidence">
-                <span className="agent-quick-link-icon">▤</span>
+                <span className="agent-quick-link-icon">â–¤</span>
                 <span>
                   <strong>Evidence centre</strong>
                   <small>Review evidence information</small>
                 </span>
-                <span className="agent-quick-link-arrow">↗</span>
+                <span className="agent-quick-link-arrow">â†—</span>
               </Link>
 
               <Link to="/methodology">
-                <span className="agent-quick-link-icon">◎</span>
+                <span className="agent-quick-link-icon">â—Ž</span>
                 <span>
                   <strong>Methodology</strong>
                   <small>How BallotLens reviews evidence</small>
                 </span>
-                <span className="agent-quick-link-arrow">↗</span>
+                <span className="agent-quick-link-arrow">â†—</span>
               </Link>
             </section>
 
             <section className="agent-panel agent-security-panel">
               <div className="agent-security-icon" aria-hidden="true">
-                ✓
+                âœ“
               </div>
               <span className="agent-section-kicker">EVIDENCE STANDARD</span>
               <h2>Protect evidence integrity</h2>
@@ -1792,7 +1781,7 @@ export default function AgentDashboard() {
 
         <footer className="agent-dashboard-footer">
           <span>
-            © {new Date().getFullYear()} BallotLens International
+            Â© {new Date().getFullYear()} BallotLens International
           </span>
           <span>Evidence. Transparency. Accountability.</span>
           <Link to="/methodology">Our methodology</Link>
@@ -1801,3 +1790,5 @@ export default function AgentDashboard() {
     </main>
   );
 }
+
+
