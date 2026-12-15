@@ -21,6 +21,7 @@ const focusAreas = [
   "Evidence verification",
   "Transparent reporting",
   "Public accountability",
+  "Live election results (by %)"
 ];
 
 export default function Footer() {
