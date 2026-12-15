@@ -18,7 +18,7 @@ export default function Header() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="site-header">
+    <header className="site-header site-header-floating">
       <div className="nav-container">
         <Link
           to="/"
@@ -41,7 +41,11 @@ export default function Header() {
         <button
           type="button"
           className={`menu-toggle ${menuOpen ? "is-open" : ""}`}
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={
+            menuOpen
+              ? "Close navigation menu"
+              : "Open navigation menu"
+          }
           aria-expanded={menuOpen}
           aria-controls="main-navigation"
           onClick={() => setMenuOpen((open) => !open)}
@@ -53,7 +57,9 @@ export default function Header() {
 
         <nav
           id="main-navigation"
-          className={`navigation ${menuOpen ? "navigation-open" : ""}`}
+          className={`navigation ${
+            menuOpen ? "navigation-open" : ""
+          }`}
           aria-label="Main navigation"
         >
           <div className="navigation-links">

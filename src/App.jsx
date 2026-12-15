@@ -6,6 +6,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ScrollToHash from "./components/ScrollToHash";
 
+// Public pages
 import Home from "./pages/Home";
 import Elections from "./pages/Elections";
 import Evidence from "./pages/Evidence";
@@ -13,13 +14,16 @@ import Methodology from "./pages/Methodology";
 import About from "./pages/About";
 import Results from "./pages/Results";
 
+// Observer authentication
 import ObserverSignup from "./pages/ObserverSignup";
 import ObserverLogin from "./pages/ObserverLogin";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
+// Agent workspace
 import AgentDashboard from "./pages/AgentDashboard";
 
+// Admin pages
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
 import AdminResultSheets from "./pages/AdminResultSheets";
@@ -37,14 +41,28 @@ function AppContent() {
     pathname === "/agent/dashboard" ||
     pathname.startsWith("/agent/");
 
+  const isAdminPage = pathname.startsWith("/admin/");
+  const isHomePage = pathname === "/";
+
+  const showPublicHeader = !isAgentWorkspace && !isAdminPage;
+  const showPublicFooter = !isAgentWorkspace && !isAdminPage;
+
   return (
     <>
       <ScrollToHash />
 
-      {!isAgentWorkspace && <Header />}
+      {/* Public header */}
+      {showPublicHeader &&
+        (isHomePage ? (
+          <div className="home-header-overlay">
+            <Header />
+          </div>
+        ) : (
+          <Header />
+        ))}
 
       <Routes>
-        {/* Public Pages */}
+        {/* Public pages */}
         <Route path="/" element={<Home />} />
         <Route path="/elections" element={<Elections />} />
         <Route path="/evidence" element={<Evidence />} />
@@ -52,36 +70,61 @@ function AppContent() {
         <Route path="/about" element={<About />} />
         <Route path="/results" element={<Results />} />
 
-        {/* Observer Portal */}
+        {/* Observer portal */}
         <Route path="/observer/signup" element={<ObserverSignup />} />
         <Route path="/observer/login" element={<ObserverLogin />} />
 
-        {/* Password Reset */}
+        {/* Password reset */}
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 
-        {/* Agent Workspace */}
+        {/* Agent workspace */}
         <Route
           path="/agent/dashboard"
           element={<AgentDashboard />}
         />
 
-        {/* Admin Pages */}
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin/result-sheets" element={<AdminResultSheets />} />
-        <Route path="/admin/agents" element={<AdminAgents />} />
-        <Route path="/admin/elections" element={<AdminElections />} />
-        <Route path="/admin/polling-units" element={<AdminPollingUnits />} />
-        <Route path="/admin/candidates" element={<AdminCandidates />} />
-        <Route path="/admin/results" element={<AdminPublishedResults />} />
+        {/* Admin pages */}
+        <Route
+          path="/admin/dashboard"
+          element={<AdminDashboard />}
+        />
+        <Route
+          path="/admin/login"
+          element={<AdminLogin />}
+        />
+        <Route
+          path="/admin/result-sheets"
+          element={<AdminResultSheets />}
+        />
+        <Route
+          path="/admin/agents"
+          element={<AdminAgents />}
+        />
+        <Route
+          path="/admin/elections"
+          element={<AdminElections />}
+        />
+        <Route
+          path="/admin/polling-units"
+          element={<AdminPollingUnits />}
+        />
+        <Route
+          path="/admin/candidates"
+          element={<AdminCandidates />}
+        />
+        <Route
+          path="/admin/results"
+          element={<AdminPublishedResults />}
+        />
         <Route
           path="/admin/candidate-results"
           element={<AdminCandidateResults />}
         />
       </Routes>
 
-      {!isAgentWorkspace && <Footer />}
+      {/* Public footer */}
+      {showPublicFooter && <Footer />}
     </>
   );
 }
