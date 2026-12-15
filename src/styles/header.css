@@ -551,3 +551,57 @@
     padding-top: 112px;
   }
 }
+
+
+/* =========================================
+   ACTIVE NAVIGATION LINK — ALL PAGES
+========================================= */
+
+/* Highlight the current page */
+.site-header .navigation-link.active {
+  color: #b58b3c;
+  font-weight: 800;
+}
+
+.site-header .navigation-link.active::after {
+  transform: scaleX(1);
+}
+
+/* Hover effect for other links */
+.site-header .navigation-link:hover {
+  color: #b58b3c;
+}
+
+.site-header .navigation-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Homepage: keep active link visible on the dark header */
+.home-header-overlay .site-header .navigation-link.active {
+  color: #d9b66c;
+  font-weight: 800;
+}
+
+.home-header-overlay .site-header .navigation-link.active::after {
+  background: #d9b66c;
+  transform: scaleX(1);
+}
+
+/* Active link in the mobile navigation */
+@media (max-width: 980px) {
+  .site-header .navigation-link.active {
+    color: #b58b3c;
+    background: rgba(217, 182, 108, 0.1);
+    border-radius: 6px;
+    padding-left: 10px;
+  }
+
+  .site-header .navigation-link.active::after {
+    display: none;
+  }
+
+  .home-header-overlay .site-header .navigation-link.active {
+    color: #d9b66c;
+    background: rgba(217, 182, 108, 0.12);
+  }
+}

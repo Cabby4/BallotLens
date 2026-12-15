@@ -5,9 +5,22 @@ import "../styles/footer.css";
 const footerLinks = [
   { label: "Home", to: "/" },
   { label: "Elections", to: "/elections" },
+  { label: "Live Results", to: "/results" },
   { label: "Evidence", to: "/evidence" },
   { label: "Methodology", to: "/methodology" },
-  { label: "About us", to: "/about" },
+  { label: "About BallotLens", to: "/about" },
+];
+
+const observerLinks = [
+  { label: "Become an Observer", to: "/observer/signup" },
+  { label: "Observer Login", to: "/observer/login" },
+];
+
+const focusAreas = [
+  "Election monitoring",
+  "Evidence verification",
+  "Transparent reporting",
+  "Public accountability",
 ];
 
 export default function Footer() {
@@ -21,7 +34,7 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-main">
-        {/* Brand and logo */}
+        {/* Brand */}
         <div className="footer-brand">
           <Link
             to="/"
@@ -30,30 +43,28 @@ export default function Footer() {
           >
             <img
               src="/ballotlens-international-logo.png"
-              alt="BallotLens International — Elections. Evidence. Accountability."
+              alt="BallotLens International"
               className="footer-logo"
             />
           </Link>
 
           <p className="footer-description">
-            Supporting election transparency through credible
-            information, evidence-based reporting, and independent
-            observation.
+            An independent election tracker and observer supporting
+            transparency through credible information, evidence-based
+            reporting, and public accountability.
           </p>
 
           <Link to="/elections" className="footer-explore">
-            Explore Elections <span>↗</span>
+            Explore Elections
+            <span aria-hidden="true">↗</span>
           </Link>
         </div>
 
-        {/* Quick links */}
+        {/* Explore */}
         <div className="footer-column">
           <h3>Explore</h3>
 
-          <nav
-            className="footer-links"
-            aria-label="Footer navigation"
-          >
+          <nav className="footer-links" aria-label="Footer navigation">
             {footerLinks.map((item) => (
               <Link key={item.label} to={item.to}>
                 {item.label}
@@ -62,51 +73,69 @@ export default function Footer() {
           </nav>
         </div>
 
-        {/* Areas of focus */}
+        {/* Observer portal */}
         <div className="footer-column">
-          <h3>Our focus</h3>
+          <h3>Observer Portal</h3>
 
-          <ul className="footer-focus-list">
-            <li>Election monitoring</li>
-            <li>Evidence verification</li>
-            <li>Transparent reporting</li>
-            <li>Public accountability</li>
-          </ul>
+          <nav className="footer-links" aria-label="Observer portal navigation">
+            {observerLinks.map((item) => (
+              <Link key={item.label} to={item.to}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="footer-focus">
+            <h3>Our Focus</h3>
+
+            <ul className="footer-focus-list">
+              {focusAreas.map((area) => (
+                <li key={area}>{area}</li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        {/* Mission */}
+        {/* Purpose */}
         <div className="footer-column footer-purpose">
-          <h3>Our purpose</h3>
+          <span className="footer-eyebrow">
+            EVIDENCE. TRANSPARENCY. ACCOUNTABILITY.
+          </span>
+
+          <h3>Why BallotLens?</h3>
 
           <p>
-            Making election information easier to access,
-            understand, and scrutinise around the world.
+            We make election information easier to access, understand,
+            and scrutinise. Our goal is to support a more informed
+            public through traceable evidence and transparent reporting.
           </p>
 
           <button
             type="button"
             className="back-to-top"
             onClick={handleBackToTop}
-            aria-label="Scroll to the top of this page"
+            aria-label="Scroll to the top of the page"
           >
-            Back to top ↑
+            <span aria-hidden="true">↑</span>
+            Back to top
           </button>
         </div>
       </div>
 
-      {/* Copyright bar */}
+      {/* Bottom bar */}
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
-          <span>
+          <span className="footer-copyright">
             © {new Date().getFullYear()} BallotLens International.
             All rights reserved.
           </span>
 
-          <span className="footer-bottom-tagline">
-            Independent election evidence
-            <span className="footer-green-dot" />
-            Global perspective
-          </span>
+          <div className="footer-bottom-tagline">
+            <span className="footer-status-dot" aria-hidden="true" />
+            <span>Independent election evidence</span>
+            <span className="footer-bottom-divider" aria-hidden="true" />
+            <span>Global perspective</span>
+          </div>
         </div>
       </div>
     </footer>
