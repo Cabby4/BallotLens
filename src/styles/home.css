@@ -1184,3 +1184,48 @@
     background-attachment: scroll;
   }
 }
+
+.bl-hero-heading-image {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 14px;
+  margin: 14px 0 24px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+/* Tablet screens */
+@media (max-width: 768px) {
+  .bl-hero-heading-image {
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 20px;
+  }
+}
+
+/* Mobile screens */
+@media (max-width: 480px) {
+  .bl-hero-heading-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin-bottom: 18px;
+  }
+}
+
+
+/* =========================================
+   BALLOTLENS — MOBILE BACKGROUND FIX
+========================================= */
+
+@media (max-width: 768px) {
+  .home-page {
+    background-size: 100% auto;
+    background-position: top center;
+    background-attachment: scroll;
+    background-repeat: repeat-y;
+  }
+}

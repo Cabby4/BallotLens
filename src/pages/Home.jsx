@@ -99,11 +99,17 @@ export default function Home() {
               INDEPENDENT. INTERNATIONAL. EVIDENCE-LED.
             </div>
 
-            <h1>
-              Elections deserve
-              <br />
-              <span>to be seen clearly.</span>
-            </h1>
+              <img
+                src="/election.jpg"
+                alt="Election observation"
+                className="bl-hero-heading-image"
+              />
+
+              <h1>
+                Elections deserve
+                <br />
+                <span>to be seen clearly.</span>
+              </h1>
 
             <p className="bl-hero-description">
               (Name) is an international independent election tracker
