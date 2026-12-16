@@ -29,7 +29,7 @@
       rgba(7, 26, 53, 0.72) 55%,
       rgba(7, 26, 53, 0.55) 100%
     ),
-    url("/election.jpg") center center / cover no-repeat;
+    url("/") center center / cover no-repeat;
   color: #ffffff;
 }
 
@@ -1065,153 +1065,6 @@
 
 
 /* ==========================================
-   BALLOTLENS HOME — SHARP CONTINUOUS BACKGROUND
-========================================== */
-
-.home-page {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  overflow: hidden;
-  color: #ffffff;
-  background-color: #071a35;
-
-  /* Replace the background image with the new photograph */
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(7, 26, 53, 0.62) 0%,
-      rgba(7, 26, 53, 0.70) 35%,
-      rgba(7, 26, 53, 0.78) 70%,
-      rgba(7, 26, 53, 0.88) 100%
-    ),
-    url("/election-observation-bg.jpg");
-
-  background-position: center top;
-  background-size: cover;
-  background-repeat: no-repeat;
-
-  /* Avoid fixed-background rendering issues on desktop */
-  background-attachment: scroll;
-}
-
-/* Use one continuous image behind all homepage sections */
-
-.home-page .bl-hero,
-.home-page .bl-countdown-section,
-.home-page .bl-agent-join-section,
-.home-page .bl-intro-section,
-.home-page .bl-pillars-section,
-.home-page .bl-closing-section {
-  background: transparent !important;
-  border-top: none;
-  border-bottom: none;
-}
-
-/* Remove section divider decorations */
-
-.home-page .bl-hero::before,
-.home-page .bl-hero::after,
-.home-page .bl-countdown-section::before,
-.home-page .bl-countdown-section::after,
-.home-page .bl-agent-join-section::before,
-.home-page .bl-agent-join-section::after,
-.home-page .bl-intro-section::before,
-.home-page .bl-intro-section::after,
-.home-page .bl-pillars-section::before,
-.home-page .bl-pillars-section::after,
-.home-page .bl-closing-section::before,
-.home-page .bl-closing-section::after {
-  content: none !important;
-}
-
-/* Readable panels without excessive glass blur */
-
-.home-page .bl-countdown-content,
-.home-page .bl-countdown-unit,
-.home-page .bl-agent-join-card,
-.home-page .bl-pillar-card {
-  background: rgba(7, 26, 53, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
-
-  /* Keep the panels crisp */
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-/* Primary headings */
-
-.home-page .bl-countdown-heading h2,
-.home-page .bl-countdown-number,
-.home-page .bl-countdown-finished,
-.home-page .bl-agent-join-copy h2,
-.home-page .bl-intro-section h2,
-.home-page .bl-pillars-heading h2,
-.home-page .bl-pillar-card h3,
-.home-page .bl-closing-section h2 {
-  color: #ffffff;
-}
-
-/* Supporting text */
-
-.home-page .bl-countdown-heading > p,
-.home-page .bl-countdown-note,
-.home-page .bl-agent-join-copy p,
-.home-page .bl-intro-copy p,
-.home-page .bl-pillars-heading > p,
-.home-page .bl-pillar-card p {
-  color: #e6edf6;
-}
-
-/* Gold brand accents */
-
-.home-page .bl-section-label,
-.home-page .bl-countdown-unit > span,
-.home-page .bl-intro-section h2 span,
-.home-page .bl-agent-join-copy h2 span {
-  color: #f0d18a;
-}
-
-/* Links */
-
-.home-page .bl-pillar-card a,
-.home-page .bl-text-link,
-.home-page .bl-countdown-link {
-  color: #f0d18a;
-}
-
-/* Observer registration button */
-
-.home-page .bl-agent-join-actions .bl-btn-outline {
-  border-color: rgba(255, 255, 255, 0.65);
-  color: #ffffff;
-}
-
-.home-page .bl-agent-join-actions .bl-btn-outline:hover {
-  background: rgba(255, 255, 255, 0.10);
-  color: #ffffff;
-}
-
-/* Mobile background rendering */
-
-@media (max-width: 760px) {
-  .home-page {
-    background-position: center top;
-    background-attachment: scroll;
-  }
-}
-
-/* Accessibility */
-
-@media (prefers-reduced-motion: reduce) {
-  .home-page {
-    background-attachment: scroll;
-  }
-}
-
-
-/* ==========================================
    BALLOTLENS HOME — BACKGROUND & SECTION FIX
 ========================================== */
 
@@ -1230,7 +1083,7 @@
       rgba(7, 26, 53, 0.52) 70%,
       rgba(7, 26, 53, 0.66) 100%
     ),
-    url("/election.jpg");
+    url("/background.jpg");
 
   background-position: center center;
   background-size: cover;

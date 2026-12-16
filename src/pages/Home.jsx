@@ -309,7 +309,7 @@ export default function Home() {
           <div className="bl-intro-copy">
             <p>
               Election information can be difficult to verify and compare.
-              BallotLens brings records, sources, and reviewed findings
+              (Name) brings records, sources, and reviewed findings
               into a clearer view.
             </p>
 
