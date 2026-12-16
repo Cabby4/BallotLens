@@ -1064,35 +1064,38 @@
 }
 
 
-/* =========================================
-   BALLOTLENS HOME — ONE CONTINUOUS BACKGROUND
-   Uses the original /election.jpg image
-========================================= */
+/* ==========================================
+   BALLOTLENS HOME — SHARP CONTINUOUS BACKGROUND
+========================================== */
 
 .home-page {
   position: relative;
   isolation: isolate;
+  width: 100%;
   overflow: hidden;
   color: #ffffff;
-
   background-color: #071a35;
+
+  /* Replace the background image with the new photograph */
   background-image:
     linear-gradient(
       180deg,
-      rgba(7, 26, 53, 0.40) 0%,
-      rgba(7, 26, 53, 0.66) 35%,
-      rgba(7, 26, 53, 0.76) 70%,
+      rgba(7, 26, 53, 0.62) 0%,
+      rgba(7, 26, 53, 0.70) 35%,
+      rgba(7, 26, 53, 0.78) 70%,
       rgba(7, 26, 53, 0.88) 100%
     ),
-    url("/election.jpg");
+    url("/election-observation-bg.jpg");
 
   background-position: center top;
   background-size: cover;
   background-repeat: no-repeat;
-  background-attachment: fixed;
+
+  /* Avoid fixed-background rendering issues on desktop */
+  background-attachment: scroll;
 }
 
-/* Let the shared background show through every section */
+/* Use one continuous image behind all homepage sections */
 
 .home-page .bl-hero,
 .home-page .bl-countdown-section,
@@ -1100,30 +1103,44 @@
 .home-page .bl-intro-section,
 .home-page .bl-pillars-section,
 .home-page .bl-closing-section {
-  background-color: transparent !important;
-  background-image: none !important;
+  background: transparent !important;
+  border-top: none;
+  border-bottom: none;
 }
 
-/* Preserve the hero's existing spacing and layout */
+/* Remove section divider decorations */
 
-.home-page .bl-hero {
-  position: relative;
+.home-page .bl-hero::before,
+.home-page .bl-hero::after,
+.home-page .bl-countdown-section::before,
+.home-page .bl-countdown-section::after,
+.home-page .bl-agent-join-section::before,
+.home-page .bl-agent-join-section::after,
+.home-page .bl-intro-section::before,
+.home-page .bl-intro-section::after,
+.home-page .bl-pillars-section::before,
+.home-page .bl-pillars-section::after,
+.home-page .bl-closing-section::before,
+.home-page .bl-closing-section::after {
+  content: none !important;
 }
 
-/* Keep the content panels readable over the image */
+/* Readable panels without excessive glass blur */
 
 .home-page .bl-countdown-content,
 .home-page .bl-countdown-unit,
 .home-page .bl-agent-join-card,
 .home-page .bl-pillar-card {
-  background: rgba(7, 26, 53, 0.76) !important;
-  border-color: rgba(255, 255, 255, 0.20);
-  color: #ffffff;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(7, 26, 53, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+
+  /* Keep the panels crisp */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
-/* Text colors */
+/* Primary headings */
 
 .home-page .bl-countdown-heading h2,
 .home-page .bl-countdown-number,
@@ -1136,48 +1153,56 @@
   color: #ffffff;
 }
 
-.home-page .bl-countdown-heading p,
+/* Supporting text */
+
+.home-page .bl-countdown-heading > p,
 .home-page .bl-countdown-note,
 .home-page .bl-agent-join-copy p,
 .home-page .bl-intro-copy p,
 .home-page .bl-pillars-heading > p,
 .home-page .bl-pillar-card p {
-  color: #e0e8f2;
+  color: #e6edf6;
 }
+
+/* Gold brand accents */
 
 .home-page .bl-section-label,
 .home-page .bl-countdown-unit > span,
 .home-page .bl-intro-section h2 span,
 .home-page .bl-agent-join-copy h2 span {
-  color: #e5c578;
+  color: #f0d18a;
 }
 
-/* Keep links visible */
+/* Links */
 
 .home-page .bl-pillar-card a,
 .home-page .bl-text-link,
 .home-page .bl-countdown-link {
-  color: #f0d99e;
+  color: #f0d18a;
 }
 
+/* Observer registration button */
+
 .home-page .bl-agent-join-actions .bl-btn-outline {
-  border-color: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.65);
   color: #ffffff;
 }
 
 .home-page .bl-agent-join-actions .bl-btn-outline:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.10);
   color: #ffffff;
 }
 
-/* Mobile background behavior */
+/* Mobile background rendering */
 
 @media (max-width: 760px) {
   .home-page {
-    background-attachment: scroll;
     background-position: center top;
+    background-attachment: scroll;
   }
 }
+
+/* Accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   .home-page {
