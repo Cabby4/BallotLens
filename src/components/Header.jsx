@@ -27,13 +27,13 @@ export default function Header() {
           onClick={closeMenu}
         >
           <img
-            src="/ballotlens-international-logo.png"
+            src="/MainLogo.jpeg"
             alt="BallotLens International"
             className="brand-logo"
           />
 
           <span className="brand-copy">
-            <span className="brand-name">BallotLens</span>
+            <span className="brand-name">Name to be comfirmed</span>
             <span className="brand-subtitle">INTERNATIONAL</span>
           </span>
         </Link>
@@ -92,7 +92,7 @@ export default function Header() {
               className="observer-signup"
               onClick={closeMenu}
             >
-              Become an Observer
+              Become an Election Observer
               <span aria-hidden="true">↗</span>
             </Link>
           </div>

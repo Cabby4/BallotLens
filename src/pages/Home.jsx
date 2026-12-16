@@ -38,8 +38,9 @@ function NigeriaElectionCountdown() {
     <section className="bl-countdown-section">
       <div className="bl-container bl-countdown-inner">
         <div className="bl-countdown-heading">
+          <span className="fi fi-ng" aria-label="Nigeria flag" role="img"></span>
           <span className="bl-section-label">
-            NIGERIA · 2027 GENERAL ELECTION
+            NIGERIA  · 2027 GENERAL ELECTION
           </span>
 
           <h2>
@@ -105,9 +106,9 @@ export default function Home() {
             </h1>
 
             <p className="bl-hero-description">
-              BallotLens is an international independent election tracker
-              and observer, making election information easier to examine
-              through evidence, transparent review, and credible sources.
+              (Name) is an international independent election tracker
+              and observer, making election information easier to examine, making election rigging difficult
+              through evidence, transparent review, and credible sources from the polling Units to the global stage.
             </p>
 
             <div className="bl-hero-actions">
@@ -124,6 +125,8 @@ export default function Home() {
               <span>Evidence before conclusions</span>
               <span className="bl-principle-divider" />
               <span>Transparency through review</span>
+              <span className="bl-principle-divider" />
+              <span>Automated Rigging Detector</span>
             </div>
           </div>
 
@@ -132,7 +135,7 @@ export default function Home() {
             <div className="bl-visual-topbar">
               <div>
                 <span className="bl-visual-kicker">
-                  THE BALLOTLENS MISSION
+                  THE No. Name MISSION
                 </span>
                 <h2>See the evidence.</h2>
               </div>
@@ -260,12 +263,12 @@ export default function Home() {
               <h2>
                 Register as a
                 <br />
-                <span>Polling Agent.</span>
+                <span>Polling Unit Agent.</span>
               </h2>
 
               <p>
                 Are you an election observer or polling agent? Join
-                BallotLens to support transparent elections through
+                (Name) to support transparent elections through
                 evidence-based reporting and independent observation.
                 Create an account to get started, or log in if you
                 already have one.
@@ -295,7 +298,7 @@ export default function Home() {
       <section className="bl-intro-section">
         <div className="bl-container bl-intro-grid">
           <div>
-            <span className="bl-section-label">WHY BALLOTLENS</span>
+            <span className="bl-section-label">WHY (NAME)</span>
             <h2>
               Election transparency
               <br />

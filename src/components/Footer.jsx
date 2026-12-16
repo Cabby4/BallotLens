@@ -43,7 +43,7 @@ export default function Footer() {
             aria-label="BallotLens International home"
           >
             <img
-              src="/ballotlens-international-logo.png"
+              src="/MainLogo.jpeg"
               alt="BallotLens International"
               className="footer-logo"
             />
@@ -52,8 +52,8 @@ export default function Footer() {
           <p className="footer-description">
             An independent election tracker and observer supporting
             transparency through credible information, evidence-based
-            reporting, and public accountability.
-          </p>
+            reporting, and public accountability. 
+            Making election rigging and malpractice easier to detect, understand, and scrutinise.          </p>
 
           <Link to="/elections" className="footer-explore">
             Explore Elections
@@ -103,12 +103,13 @@ export default function Footer() {
             EVIDENCE. TRANSPARENCY. ACCOUNTABILITY.
           </span>
 
-          <h3>Why BallotLens?</h3>
+          <h3>Why Name to be Comfirmed?</h3>
 
           <p>
             We make election information easier to access, understand,
             and scrutinise. Our goal is to support a more informed
-            public through traceable evidence and transparent reporting.
+            public through traceable evidence and transparent reporting while showing live election results in real-time. 
+            
           </p>
 
           <button
@@ -127,7 +128,7 @@ export default function Footer() {
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
           <span className="footer-copyright">
-            © {new Date().getFullYear()} BallotLens International.
+            © {new Date().getFullYear()} Name to be comfirmed. International.
             All rights reserved.
           </span>
 
