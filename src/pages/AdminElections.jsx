@@ -275,7 +275,7 @@ export default function AdminElections() {
         <Link to="/admin/dashboard" className="admin-elections-brand">
           <span className="admin-elections-brand-mark">B</span>
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>ADMINISTRATION</small>
           </span>
         </Link>
@@ -403,7 +403,7 @@ export default function AdminElections() {
           <div className="admin-elections-content-heading">
             <div>
               <h2>Election records</h2>
-              <p>Manage election information stored in BallotLens.</p>
+              <p>Manage election information stored in ElectraWatch.</p>
             </div>
             <span className="admin-elections-total">
               {filteredElections.length} shown
@@ -652,7 +652,7 @@ export default function AdminElections() {
                   <span>ⓘ</span>
                   <p>
                     Confirm election details against reliable official sources.
-                    Changes are saved to the BallotLens database.
+                    Changes are saved to the ElectraWatch database.
                   </p>
                 </div>
 

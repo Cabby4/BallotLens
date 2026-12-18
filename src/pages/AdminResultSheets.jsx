@@ -529,7 +529,7 @@ export default function AdminResultSheets() {
         <Link to="/admin/dashboard" className="admin-brand">
           <span className="admin-brand-icon">B</span>
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>ADMINISTRATION</small>
           </span>
         </Link>
@@ -580,7 +580,7 @@ export default function AdminResultSheets() {
         <header className="admin-topbar">
           <div>
             <span className="admin-eyebrow">
-              BALLOTLENS CONTROL CENTRE
+              ELECTRAWATCH CONTROL CENTRE
             </span>
             <h1>Result Sheet Review</h1>
           </div>

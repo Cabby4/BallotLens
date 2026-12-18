@@ -643,7 +643,7 @@ export default function AgentDashboard() {
     return (
       <main className="agent-dashboard-loading min-h-screen bg-slate-50 px-6 py-20 text-center text-slate-600">
         <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-amber-600" />
-        Loading your BallotLens dashboard...
+        Loading your ElectraWatch dashboard...
       </main>
     );
   }
@@ -687,7 +687,7 @@ export default function AgentDashboard() {
   />
 </span>
           <span className="agent-brand-copy">
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>INTERNATIONAL</small>
           </span>
         </Link>
@@ -1051,7 +1051,7 @@ export default function AgentDashboard() {
               </span>
               <p>
                 Map markers will appear when polling-unit coordinates have
-                been verified. BallotLens will not guess or infer locations.
+                been verified. ElectraWatch will not guess or infer locations.
               </p>
               <Link to="/evidence" className="agent-map-link">
                 Review evidence <span aria-hidden="true">â†—</span>
@@ -1781,7 +1781,7 @@ export default function AgentDashboard() {
 
         <footer className="agent-dashboard-footer">
           <span>
-            Â© {new Date().getFullYear()} BallotLens International
+            Â© {new Date().getFullYear()} ElectraWatch International
           </span>
           <span>Evidence. Transparency. Accountability.</span>
           <Link to="/methodology">Our methodology</Link>
@@ -1790,5 +1790,3 @@ export default function AgentDashboard() {
     </main>
   );
 }
-
-

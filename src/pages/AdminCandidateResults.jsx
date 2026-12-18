@@ -349,7 +349,7 @@ export default function AdminCandidateResults() {
         <Link to="/admin/dashboard" className="acr-brand">
           <span className="acr-brand-mark">B</span>
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>ADMINISTRATION</small>
           </span>
         </Link>
@@ -384,7 +384,7 @@ export default function AdminCandidateResults() {
       <main className="acr-main">
         <header className="acr-header">
           <div>
-            <p className="acr-eyebrow">BALLOTLENS INTERNATIONAL</p>
+            <p className="acr-eyebrow">ELECTRAWATCH INTERNATIONAL</p>
             <h1>Candidate Vote Records</h1>
             <p>
               Record, review and verify vote counts against approved

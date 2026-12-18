@@ -179,7 +179,7 @@ function AdminDashboard() {
         <Link to="/admin/dashboard" className="admin-brand">
           <span className="admin-brand-icon">B</span>
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>ADMINISTRATION</small>
           </span>
         </Link>
@@ -242,7 +242,7 @@ function AdminDashboard() {
         <header className="admin-topbar">
           <div>
             <span className="admin-eyebrow">
-              BALLOTLENS CONTROL CENTRE
+              ELECTRAWATCH CONTROL CENTRE
             </span>
             <h1>Admin Dashboard</h1>
           </div>
@@ -279,7 +279,7 @@ function AdminDashboard() {
           <div className="admin-stats-heading">
             <div>
               <h2>Election Operations Overview</h2>
-              <p>Live statistics from your BallotLens database.</p>
+              <p>Live statistics from your ElectraWatch database.</p>
             </div>
 
             {statsLoading && <span>Loading statistics...</span>}
@@ -315,7 +315,7 @@ function AdminDashboard() {
           <div className="admin-section-heading">
             <div>
               <h2>Administration Modules</h2>
-              <p>Select an area to manage BallotLens.</p>
+              <p>Select an area to manage ElectraWatch.</p>
             </div>
           </div>
 
@@ -335,7 +335,7 @@ function AdminDashboard() {
         </section>
 
         <footer className="admin-dashboard-footer">
-          <span>BallotLens Administration</span>
+          <span>ElectraWatch Administration</span>
           <span>
             Election transparency through accountable verification.
           </span>

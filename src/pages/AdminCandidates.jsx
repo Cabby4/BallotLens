@@ -308,9 +308,9 @@ export default function AdminCandidates() {
   <div className="candidate-admin-layout">
     <aside className="candidate-admin-sidebar">
       <Link to="/admin/dashboard" className="candidate-admin-brand">
-        <span className="candidate-admin-brand-mark">B</span>
+        <span className="candidate-admin-brand-mark">W</span>
         <span>
-          <strong>BallotLens</strong>
+          <strong>ElectraWatch</strong>
           <small>ADMINISTRATION</small>
         </span>
       </Link>
@@ -365,7 +365,7 @@ export default function AdminCandidates() {
       <div className="candidate-admin__header">
         <div>
           <p className="candidate-admin__eyebrow">
-            BALLOTLENS INTERNATIONAL
+            ELECTRAWATCH INTERNATIONAL
           </p>
           <h1>Candidate &amp; Party Management</h1>
           <p className="candidate-admin__subtitle">

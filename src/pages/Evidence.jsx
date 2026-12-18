@@ -270,7 +270,7 @@ export default function Evidence() {
             }}
           />
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>INTERNATIONAL</small>
           </span>
         </a>
@@ -335,7 +335,7 @@ export default function Evidence() {
       <div className="ev-main">
         <header className="ev-topbar">
           <div className="ev-breadcrumb">
-            <span>BallotLens</span><span>/</span><strong>Evidence explorer</strong>
+            <span>ElectraWatch</span><span>/</span><strong>Evidence explorer</strong>
           </div>
           <div className="ev-topbar-right">
             <span className="ev-public-pill">
@@ -362,7 +362,7 @@ export default function Evidence() {
               <h1>Evidence <span>&amp; records.</span></h1>
               <p>
                 Explore published election results backed by verified
-                candidate records in the BallotLens database.
+                candidate records in the ElectraWatch database.
               </p>
             </div>
             <div className="ev-updated-chip">
@@ -469,7 +469,7 @@ export default function Evidence() {
               <div className="ev-state-panel">
                 <div className="ev-loader" />
                 <h3>Loading public records</h3>
-                <p>Retrieving the latest records from BallotLens.</p>
+                <p>Retrieving the latest records from ElectraWatch.</p>
               </div>
             ) : !error && filteredRecords.length === 0 ? (
               <div className="ev-state-panel">
@@ -533,7 +533,7 @@ export default function Evidence() {
                           <span>
                             Date recorded: {String(record.publishedAt).slice(0, 10)}
                           </span>
-                          <span>Source: BallotLens public records API</span>
+                          <span>Source: ElectraWatch public records API</span>
                         </div>
                       )}
                     </div>
@@ -625,7 +625,7 @@ export default function Evidence() {
           </div>
 
           <footer className="ev-footer">
-            <span>BallotLens International</span>
+            <span>ElectraWatch International</span>
             <span>Election evidence. Transparency. Accountability.</span>
           </footer>
         </section>

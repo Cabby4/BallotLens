@@ -368,7 +368,7 @@ export default function AdminPollingUnits() {
         <Link to="/admin/dashboard" className="admin-pu-brand">
           <span className="admin-pu-brand-mark">B</span>
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>INTERNATIONAL</small>
           </span>
         </Link>
@@ -688,7 +688,7 @@ export default function AdminPollingUnits() {
         </section>
 
         <footer className="admin-pu-footer">
-          <span>BallotLens International</span>
+          <span>ElectraWatch International</span>
           <span>Evidence. Transparency. Accountability.</span>
         </footer>
       </main>

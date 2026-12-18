@@ -328,7 +328,7 @@ export default function Results() {
           <div className="results-hero-grid">
             <div>
               <span className="results-eyebrow">
-                BALLOTLENS INTERNATIONAL
+                ELECTRAWATCH INTERNATIONAL
               </span>
 
               <h1>Live Election Results</h1>
@@ -355,7 +355,7 @@ export default function Results() {
               <strong>Every result deserves evidence.</strong>
               <span>
                 Candidate totals are calculated from records returned by
-                the BallotLens public-results API.
+                the ElectraWatch public-results API.
               </span>
             </div>
           </div>
@@ -481,7 +481,7 @@ export default function Results() {
                 <div className="results-election-heading-mark">
                   <span>BL</span>
                   <div>
-                    <strong>BallotLens</strong>
+                    <strong>ElectraWatch</strong>
                     <small>Evidence-led results</small>
                   </div>
                 </div>
@@ -541,7 +541,7 @@ export default function Results() {
               </span>
             </div>
             <span className="results-evidence-label">
-              BallotLens International
+              ElectraWatch International
             </span>
           </footer>
         )}

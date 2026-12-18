@@ -70,7 +70,7 @@ export default function ResetPassword() {
     } catch (err) {
       setError(
         err.message ||
-          "Unable to connect to BallotLens. Please try again."
+          "Unable to connect to ElectraWatch. Please try again."
       );
     } finally {
       setLoading(false);
@@ -86,7 +86,7 @@ export default function ResetPassword() {
 
         <div className="observer-auth-brand">
           <span className="observer-auth-icon">BL</span>
-          <span>BallotLens International</span>
+          <span>ElectraWatch International</span>
         </div>
 
         <p className="observer-auth-eyebrow">ACCOUNT SECURITY</p>
@@ -98,7 +98,7 @@ export default function ResetPassword() {
         <p className="observer-auth-description">
           {success
             ? "Your password has been changed successfully. You can now log in using your new password."
-            : "Create a new password for your BallotLens agent account. Use between 10 and 72 characters."}
+            : "Create a new password for your ElectraWatch agent account. Use between 10 and 72 characters."}
         </p>
 
         {!success && (

@@ -216,7 +216,7 @@ export default function AdminPublishedResults() {
           <span className="admin-brand-icon">B</span>
 
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>ADMINISTRATION</small>
           </span>
         </Link>
@@ -317,7 +317,7 @@ export default function AdminPublishedResults() {
             <header className="admin-published-header">
               <div>
                 <p className="admin-published-eyebrow">
-                  BALLOTLENS INTERNATIONAL
+                  ELECTRAWATCH INTERNATIONAL
                 </p>
 
                 <h1>Published Results</h1>

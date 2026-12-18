@@ -48,7 +48,7 @@ export default function ForgotPassword() {
     } catch (err) {
       setError(
         err.message ||
-          "Unable to connect to BallotLens. Please try again."
+          "Unable to connect to ElectraWatch. Please try again."
       );
     } finally {
       setLoading(false);
@@ -64,7 +64,7 @@ export default function ForgotPassword() {
 
         <div className="observer-auth-brand">
           <span className="observer-auth-icon">BL</span>
-          <span>BallotLens International</span>
+          <span>ElectraWatch International</span>
         </div>
 
         <p className="observer-auth-eyebrow">

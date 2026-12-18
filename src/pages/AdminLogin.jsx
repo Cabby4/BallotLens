@@ -71,7 +71,7 @@ export default function AdminLogin() {
         <Link to="/" className="admin-login-brand">
           <span className="admin-login-logo">B</span>
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>ADMINISTRATION PORTAL</small>
           </span>
         </Link>
@@ -121,7 +121,7 @@ export default function AdminLogin() {
         </p>
 
         <Link to="/" className="admin-login-home">
-          ← Back to BallotLens
+          ← Back to ElectraWatch
         </Link>
       </section>
     </main>

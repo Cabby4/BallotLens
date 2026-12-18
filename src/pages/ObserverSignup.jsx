@@ -106,7 +106,7 @@ export default function ObserverSignup() {
 
         <div className="observer-auth-brand">
           <span className="observer-auth-icon">BL</span>
-          <span>BallotLens International</span>
+          <span>ElectraWatch International</span>
         </div>
 
         <p className="observer-auth-eyebrow">
@@ -250,7 +250,7 @@ export default function ObserverSignup() {
             />
             <span>
               I confirm that my information is accurate and agree to
-              BallotLens review and verification procedures.
+              ElectraWatch review and verification procedures.
             </span>
           </label>
 
