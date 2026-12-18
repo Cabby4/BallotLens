@@ -1185,10 +1185,11 @@
   }
 }
 
+
 .bl-hero-heading-image {
   display: block;
   width: 100%;
-  max-width: 460px;
+  max-width: 260px;
   height: auto;
   object-fit: contain;
   object-position: center;
@@ -1197,22 +1198,13 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 
-/* Tablet screens */
-@media (max-width: 768px) {
-  .bl-hero-heading-image {
-    max-width: 100%;
-    height: auto;
-    margin-bottom: 20px;
-  }
-}
 
-/* Mobile screens */
 @media (max-width: 480px) {
   .bl-hero-heading-image {
-    max-width: 100%;
+    width: 85%;
+    max-width: 280px;
     height: auto;
-    border-radius: 10px;
-    margin-bottom: 18px;
+    margin: 14px 0 20px;
   }
 }
 

@@ -605,3 +605,172 @@
     background: rgba(217, 182, 108, 0.12);
   }
 }
+
+
+/* =========================================
+   SHARED FLOATING HEADER — ALL PUBLIC PAGES
+   Dark navy, rounded corners and gold accents
+========================================= */
+
+.public-header-shell {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  width: 100%;
+  padding: 12px 4%;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+/* Keep the shared header in the page flow */
+.public-header-shell .site-header {
+  position: relative;
+  top: auto;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Rounded navy header */
+.public-header-shell .nav-container {
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 23px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  background: rgba(9, 26, 49, 0.96);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+}
+
+/* Brand */
+.public-header-shell .brand-name {
+  color: #ffffff;
+}
+
+.public-header-shell .brand-subtitle {
+  color: #d9b66c;
+}
+
+/* Navigation links */
+.public-header-shell .navigation-link {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.public-header-shell .navigation-link:hover,
+.public-header-shell .navigation-link.active {
+  color: #d9b66c;
+}
+
+.public-header-shell .navigation-link::after {
+  background: #d9b66c;
+}
+
+/* Login link */
+.public-header-shell .observer-login {
+  color: #ffffff;
+}
+
+.public-header-shell .observer-login:hover {
+  color: #d9b66c;
+}
+
+/* Observer signup button */
+.public-header-shell .observer-signup {
+  background: #d9b66c;
+  border-color: #d9b66c;
+  color: #091a31;
+}
+
+.public-header-shell .observer-signup:hover {
+  background: #edcf8d;
+  border-color: #edcf8d;
+  color: #091a31;
+}
+
+/* Mobile menu button */
+.public-header-shell .menu-toggle {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.public-header-shell .menu-toggle span {
+  background: #ffffff;
+}
+
+/* =========================================
+   MOBILE NAVIGATION — SHARED PUBLIC HEADER
+========================================= */
+
+@media (max-width: 980px) {
+  .public-header-shell {
+    padding: 10px 4%;
+  }
+
+  .public-header-shell .nav-container {
+    min-height: 68px;
+    padding: 10px 16px;
+    gap: 12px;
+    border-radius: 15px;
+  }
+
+  .public-header-shell .navigation {
+    background: #091a31;
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .public-header-shell .navigation-link {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .public-header-shell .navigation-link:hover,
+  .public-header-shell .navigation-link.active {
+    color: #d9b66c;
+    background: rgba(217, 182, 108, 0.12);
+  }
+
+  .public-header-shell .navigation-link.active {
+    font-weight: 800;
+  }
+
+  .public-header-shell .observer-login {
+    color: #ffffff;
+  }
+
+  .public-header-shell .navigation-actions {
+    border-top-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .public-header-shell .observer-signup {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 480px) {
+  .public-header-shell {
+    padding: 8px 3%;
+  }
+
+  .public-header-shell .nav-container {
+    min-height: 64px;
+    padding: 9px 12px;
+    gap: 8px;
+    border-radius: 13px;
+  }
+
+  .public-header-shell .brand-name {
+    font-size: 19px;
+  }
+
+  .public-header-shell .brand-subtitle {
+    font-size: 9px;
+    letter-spacing: 1.7px;
+  }
+
+  .public-header-shell .navigation {
+    padding: 18px;
+  }
+}

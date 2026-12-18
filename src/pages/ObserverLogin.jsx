@@ -73,7 +73,7 @@ export default function ObserverLogin() {
         </Link>
 
         <div className="observer-auth-brand">
-          <span className="observer-auth-icon">BL</span>
+          <span className="observer-auth-icon">EW</span>
           <span>ElectraWatch International</span>
         </div>
 

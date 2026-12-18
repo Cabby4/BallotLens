@@ -1072,3 +1072,30 @@
   object-position: center;
   border-radius: 16px;
 }
+
+
+/* =========================================
+   BALLOTLENS — ABOUT PAGE BACKGROUND
+========================================= */
+
+.about-page {
+  background-image:
+    linear-gradient(
+      rgba(244, 247, 251, 0.90),
+      rgba(244, 247, 251, 0.90)
+    ),
+    url("/about-background.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Mobile adjustment */
+@media (max-width: 768px) {
+  .about-page {
+    background-attachment: scroll;
+    background-position: center top;
+  }
+}

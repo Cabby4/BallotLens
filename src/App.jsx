@@ -51,14 +51,17 @@ function AppContent() {
     <>
       <ScrollToHash />
 
-      {/* Public header */}
+   {/* Shared public header */}
+   
       {showPublicHeader &&
         (isHomePage ? (
           <div className="home-header-overlay">
             <Header />
           </div>
         ) : (
-          <Header />
+          <div className="public-header-shell">
+            <Header />
+          </div>
         ))}
 
       <Routes>
