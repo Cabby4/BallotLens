@@ -197,9 +197,9 @@ export default function AdminAgents() {
     <div className="admin-agents-page">
       <aside className="admin-agents-sidebar">
         <Link to="/admin/dashboard" className="admin-agents-brand">
-          <span className="admin-agents-brand-mark">B</span>
+          <span className="admin-agents-brand-mark">E</span>
           <span>
-            <strong>BallotLens</strong>
+            <strong>ElectraWatch</strong>
             <small>ADMINISTRATION</small>
           </span>
         </Link>
@@ -499,7 +499,7 @@ export default function AdminAgents() {
               accounts
             </span>
             <span>
-              BallotLens · Elections. Evidence. Accountability.
+              ElectraWatch · Elections. Evidence. Accountability.
             </span>
           </footer>
         </section>

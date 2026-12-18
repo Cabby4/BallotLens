@@ -40,7 +40,7 @@ export default function About() {
       <section className="about-hero">
         <div className="container about-hero-grid">
           <div className="about-hero-copy">
-            <SectionLabel>ABOUT BALLOTLENS INTERNATIONAL</SectionLabel>
+            <SectionLabel>ABOUT ELECTRAWATCH INTERNATIONAL</SectionLabel>
 
             <h1>
               Democracy deserves
@@ -49,7 +49,7 @@ export default function About() {
             </h1>
 
             <p>
-              We are building an independent election evidence and
+              An independent election evidence and
               transparency platform to help people examine election
               information through traceable sources, documented methods,
               and responsible reporting.
@@ -81,8 +81,8 @@ export default function About() {
             <div className="about-image-caption">
               
             <img
-              src="/MainLogo.jpeg"
-              alt="BallotLens International logo"
+              src="/MainLogo22.png"
+              alt="ElectraWatch International logo"
               className="about-caption-logo"
               />
             <div>
@@ -128,7 +128,7 @@ export default function About() {
           </p>
 
           <p>
-            BallotLens is being developed to organise relevant information,
+            ElectraWatch is being developed to organise relevant information,
             document its origins, identify inconsistencies that warrant
             attention, and explain what the available evidence can—and
             cannot—reasonably establish.
@@ -197,7 +197,7 @@ export default function About() {
             <span>Responsible conclusions.</span>
           </h2>
           <p>
-            BallotLens supports the examination of election evidence. It
+            ElectraWatch supports the examination of election evidence. It
             does not replace electoral authorities, courts, or other
             institutions with legal responsibility for election outcomes.
           </p>
@@ -231,7 +231,8 @@ export default function About() {
             <div>
               <h3>What we do not claim</h3>
               <p>
-                We do not declare official winners, assume every
+                We do not declare official winners but 
+                live result shows potential winners, also we don't assume every
                 discrepancy proves fraud, or publish allegations without
                 sufficient supporting evidence.
               </p>
@@ -284,7 +285,7 @@ export default function About() {
         </div>
 
         <div className="about-closing-copy">
-          <SectionLabel>THE BALLOTLENS COMMITMENT</SectionLabel>
+          <SectionLabel>THE ELECTRAWATCH COMMITMENT</SectionLabel>
           <h2>
             Trust is earned
             <span> through evidence.</span>

@@ -1,0 +1,46 @@
+
+/* =========================================
+   ELECTRAWATCH — LOGO STYLES
+========================================= */
+
+.brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  object-fit: contain;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Header logo */
+.header-logo-image {
+  width: 52px;
+  height: 52px;
+  max-width: 52px;
+  object-fit: contain;
+}
+
+/* Footer logo */
+.footer-logo-image {
+  width: 100px;
+  height: 100px;
+  max-width: 100px;
+  object-fit: contain;
+}
+
+/* Mobile screens */
+@media (max-width: 480px) {
+  .header-logo-image {
+    width: 42px;
+    height: 42px;
+    max-width: 42px;
+  }
+
+  .footer-logo-image {
+    width: 80px;
+    height: 80px;
+    max-width: 80px;
+  }
+}

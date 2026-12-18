@@ -8,7 +8,7 @@ const footerLinks = [
   { label: "Live Results", to: "/results" },
   { label: "Evidence", to: "/evidence" },
   { label: "Methodology", to: "/methodology" },
-  { label: "About BallotLens", to: "/about" },
+  { label: "About ElectraWatch", to: "/about" },
 ];
 
 const observerLinks = [
@@ -40,7 +40,7 @@ export default function Footer() {
           <Link
             to="/"
             className="footer-brand-link"
-            aria-label="BallotLens International home"
+            aria-label="ElectraWatch International home"
           >
             <img
               src="/MainLogo22.png"

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import "../styles/header.css";
+import Logo from "./Logo";
 
 const navigationLinks = [
   { label: "Home", path: "/" },
@@ -26,10 +27,9 @@ export default function Header() {
           aria-label="BallotLens International home"
           onClick={closeMenu}
         >
-          <img
-            src="/MainLogo22.png"
-            alt="BallotLens International"
-            className="brand-logo"
+          <Logo
+            className="header-logo-image"
+            alt="ElectraWatch"
           />
 
           <span className="brand-copy">
