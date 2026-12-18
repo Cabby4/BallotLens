@@ -43,7 +43,7 @@ export default function Footer() {
             aria-label="BallotLens International home"
           >
             <img
-              src="/MainLogo.jpeg"
+              src="/MainLogo2.jpeg"
               alt="BallotLens International"
               className="footer-logo"
             />

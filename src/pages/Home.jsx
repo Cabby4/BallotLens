@@ -112,7 +112,7 @@ export default function Home() {
               </h1>
 
             <p className="bl-hero-description">
-              (Name) is an international independent election tracker
+              ElectraWatch is an international independent election tracker
               and observer, making election information easier to examine, making election rigging difficult
               through evidence, transparent review, and credible sources from the polling Units to the global stage.
             </p>
@@ -274,7 +274,7 @@ export default function Home() {
 
               <p>
                 Are you an election observer or polling agent? Join
-                (Name) to support transparent elections through
+                ElectraWatch to support transparent elections through
                 evidence-based reporting and independent observation.
                 Create an account to get started, or log in if you
                 already have one.
@@ -304,7 +304,7 @@ export default function Home() {
       <section className="bl-intro-section">
         <div className="bl-container bl-intro-grid">
           <div>
-            <span className="bl-section-label">WHY (NAME)</span>
+            <span className="bl-section-label">WHY ELECTRAWATCH</span>
             <h2>
               Election transparency
               <br />
@@ -315,7 +315,7 @@ export default function Home() {
           <div className="bl-intro-copy">
             <p>
               Election information can be difficult to verify and compare.
-              (Name) brings records, sources, and reviewed findings
+              ElectraWatch brings records, sources, and reviewed findings
               into a clearer view.
             </p>
 
