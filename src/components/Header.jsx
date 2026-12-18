@@ -33,7 +33,7 @@ export default function Header() {
           />
 
           <span className="brand-copy">
-            <span className="brand-name">Name to be comfirmed</span>
+            <span className="brand-name">ElectraWatch</span>
             <span className="brand-subtitle">INTERNATIONAL</span>
           </span>
         </Link>

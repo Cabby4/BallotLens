@@ -103,7 +103,7 @@ export default function Footer() {
             EVIDENCE. TRANSPARENCY. ACCOUNTABILITY.
           </span>
 
-          <h3>Why Name to be Comfirmed?</h3>
+          <h3>Why ElectraWatch?</h3>
 
           <p>
             We make election information easier to access, understand,
@@ -128,7 +128,7 @@ export default function Footer() {
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
           <span className="footer-copyright">
-            © {new Date().getFullYear()} Name to be comfirmed. International.
+            © {new Date().getFullYear()} ElectraWatch. International.
             All rights reserved.
           </span>
 
