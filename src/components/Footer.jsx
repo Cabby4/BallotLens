@@ -43,8 +43,8 @@ export default function Footer() {
             aria-label="BallotLens International home"
           >
             <img
-              src="/MainLogo2.jpeg"
-              alt="BallotLens International"
+              src="/MainLogo22.png"
+              alt="ElectraWatch International"
               className="footer-logo"
             />
           </Link>

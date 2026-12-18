@@ -27,7 +27,7 @@ export default function Header() {
           onClick={closeMenu}
         >
           <img
-            src="/MainLogo2.jpeg"
+            src="/MainLogo22.png"
             alt="BallotLens International"
             className="brand-logo"
           />
