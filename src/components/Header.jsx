@@ -92,7 +92,7 @@ export default function Header() {
               className="observer-signup"
               onClick={closeMenu}
             >
-              Become an Election Observer
+              Register as PU Agent 
               <span aria-hidden="true">↗</span>
             </Link>
           </div>

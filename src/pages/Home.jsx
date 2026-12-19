@@ -141,7 +141,7 @@ export default function Home() {
             <div className="bl-visual-topbar">
               <div>
                 <span className="bl-visual-kicker">
-                  THE No. Name MISSION
+                  THE ELECTRAWATCH MISSION
                 </span>
                 <h2>See the evidence.</h2>
               </div>
