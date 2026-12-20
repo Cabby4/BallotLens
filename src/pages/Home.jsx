@@ -112,7 +112,7 @@ export default function Home() {
               </h1>
 
             <p className="bl-hero-description">
-              ElectraWatch is an international independent election tracker
+              BallotWatch is an international independent election tracker
               and observer, making election information easier to examine, making election rigging difficult
               through evidence, transparent review, and credible sources from the polling Units to the global stage.
             </p>
@@ -141,7 +141,7 @@ export default function Home() {
             <div className="bl-visual-topbar">
               <div>
                 <span className="bl-visual-kicker">
-                  THE ELECTRAWATCH MISSION
+                  THE BALLOTWATCH MISSION
                 </span>
                 <h2>See the evidence.</h2>
               </div>
@@ -274,7 +274,7 @@ export default function Home() {
 
               <p>
                 Are you an election observer or polling agent? Join
-                ElectraWatch to support transparent elections through
+                BallotWatch to support transparent elections through
                 evidence-based reporting and independent observation.
                 Create an account to get started, or log in if you
                 already have one.
@@ -304,7 +304,7 @@ export default function Home() {
       <section className="bl-intro-section">
         <div className="bl-container bl-intro-grid">
           <div>
-            <span className="bl-section-label">WHY ELECTRAWATCH</span>
+            <span className="bl-section-label">WHY BALLOTWATCH</span>
             <h2>
               Election transparency
               <br />
@@ -315,7 +315,7 @@ export default function Home() {
           <div className="bl-intro-copy">
             <p>
               Election information can be difficult to verify and compare.
-              ElectraWatch brings records, sources, and reviewed findings
+              BallotWatch brings records, sources, and reviewed findings
               into a clearer view.
             </p>
 

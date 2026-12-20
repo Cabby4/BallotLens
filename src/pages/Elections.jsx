@@ -304,7 +304,7 @@ export default function Elections() {
             className="analytics-brand-logo"
           />
           <span>
-            <strong>ElectraWatch</strong>
+            <strong>BallotWatch</strong>
             <small>INTERNATIONAL</small>
           </span>
         </Link>
@@ -349,7 +349,7 @@ export default function Elections() {
       <div className="analytics-main">
         <header className="analytics-topbar">
           <div className="analytics-breadcrumb">
-            <span>ElectraWatch</span>
+            <span>BallotWatch</span>
             <span>/</span>
             <strong>Election overview</strong>
           </div>
@@ -639,7 +639,7 @@ export default function Elections() {
           </section>
 
           <footer className="analytics-footer">
-            <span>BallotLens International</span>
+            <span>BallotWatch International</span>
             <span>Elections. Evidence. Accountability.</span>
           </footer>
         </div>

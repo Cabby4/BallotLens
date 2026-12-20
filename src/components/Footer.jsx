@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import "../styles/footer.css";
+import Logo from "./Logo";
 
 const footerLinks = [
   { label: "Home", to: "/" },
@@ -40,11 +41,11 @@ export default function Footer() {
           <Link
             to="/"
             className="footer-brand-link"
-            aria-label="ElectraWatch International home"
+            aria-label="BallotWatch International home"
           >
             <img
-              src="/MainLogo22.png"
-              alt="ElectraWatch International"
+              src="/MainLogo8.jpeg"
+              alt="BallotWatch International"
               className="footer-logo"
             />
           </Link>
@@ -103,7 +104,7 @@ export default function Footer() {
             EVIDENCE. TRANSPARENCY. ACCOUNTABILITY.
           </span>
 
-          <h3>Why ElectraWatch?</h3>
+          <h3>Why BallotWatch?</h3>
 
           <p>
             We make election information easier to access, understand,
@@ -128,7 +129,7 @@ export default function Footer() {
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
           <span className="footer-copyright">
-            © {new Date().getFullYear()} ElectraWatch. International.
+            © {new Date().getFullYear()} BallotWatch International.
             All rights reserved.
           </span>
 

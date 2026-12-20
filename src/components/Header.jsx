@@ -29,11 +29,11 @@ export default function Header() {
         >
           <Logo
             className="header-logo-image"
-            alt="ElectraWatch"
+            alt="BallotWatch"
           />
 
           <span className="brand-copy">
-            <span className="brand-name">ElectraWatch</span>
+            <span className="brand-name">BallotWatch</span>
             <span className="brand-subtitle">INTERNATIONAL</span>
           </span>
         </Link>

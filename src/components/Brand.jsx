@@ -36,7 +36,7 @@ export default function Brand() {
       </span>
 
       <span className="brand-name">
-        Ballot<span>Lens</span>
+        Ballot<span>Watch</span>
         <small>INDEPENDENT ELECTION EVIDENCE</small>
       </span>
     </a>
