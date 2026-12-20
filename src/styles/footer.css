@@ -469,3 +469,16 @@
     transition: none;
   }
 }
+
+/* Circular footer logo */
+
+.footer-logo {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
