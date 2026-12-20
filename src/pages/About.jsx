@@ -81,7 +81,7 @@ export default function About() {
             <div className="about-image-caption">
               
             <img
-              src="/MainLogo22.png"
+              src="/MainLogo8.jpeg"
               alt="ElectraWatch International logo"
               className="about-caption-logo"
               />
