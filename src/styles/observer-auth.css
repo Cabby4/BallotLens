@@ -157,3 +157,85 @@
 .observer-auth-forgot-below a:hover {
   text-decoration: underline;
 }
+
+
+/* =========================================
+   BALLOTWATCH — OBSERVER AUTH BACKGROUND
+========================================= */
+
+.observer-auth-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(7, 26, 53, 0.78),
+      rgba(7, 26, 53, 0.58)
+    ),
+    url("/trust.jpg") center center / cover no-repeat;
+
+  background-color: #071a35;
+}
+
+/* Keep the login card clear and readable */
+.observer-auth-page .observer-auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 490px;
+  margin: auto;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(229, 197, 120, 0.35);
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
+
+/* Brand accent */
+.observer-auth-page .observer-auth-icon {
+  background: #102744;
+  color: #e5c578;
+}
+
+/* Gold accent for the login action */
+.observer-auth-page .observer-auth-submit {
+  background: #102744;
+  color: #ffffff;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.observer-auth-page .observer-auth-submit:hover:not(:disabled) {
+  background: #193b64;
+  transform: translateY(-1px);
+}
+
+.observer-auth-page .observer-auth-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  .observer-auth-page {
+    padding: 24px 14px;
+    background-position: center center;
+  }
+
+  .observer-auth-page .observer-auth-card {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .observer-auth-page .observer-auth-submit {
+    transition: none;
+  }
+}

@@ -40,7 +40,7 @@ export default function About() {
       <section className="about-hero">
         <div className="container about-hero-grid">
           <div className="about-hero-copy">
-            <SectionLabel>ABOUT ELECTRAWATCH INTERNATIONAL</SectionLabel>
+            <SectionLabel>ABOUT BALLOTWATCH INTERNATIONAL</SectionLabel>
 
             <h1>
               Democracy deserves
@@ -128,7 +128,7 @@ export default function About() {
           </p>
 
           <p>
-            ElectraWatch is being developed to organise relevant information,
+            BallotWatch is being developed to organise relevant information,
             document its origins, identify inconsistencies that warrant
             attention, and explain what the available evidence can—and
             cannot—reasonably establish.
@@ -197,7 +197,7 @@ export default function About() {
             <span>Responsible conclusions.</span>
           </h2>
           <p>
-            ElectraWatch supports the examination of election evidence. It
+            BallotWatch supports the examination of election evidence. It
             does not replace electoral authorities, courts, or other
             institutions with legal responsibility for election outcomes.
           </p>
@@ -285,7 +285,7 @@ export default function About() {
         </div>
 
         <div className="about-closing-copy">
-          <SectionLabel>THE ELECTRAWATCH COMMITMENT</SectionLabel>
+          <SectionLabel>THE BALLOTWATCH COMMITMENT</SectionLabel>
           <h2>
             Trust is earned
             <span> through evidence.</span>

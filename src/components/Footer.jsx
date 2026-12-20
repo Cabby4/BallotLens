@@ -9,7 +9,7 @@ const footerLinks = [
   { label: "Live Results", to: "/results" },
   { label: "Evidence", to: "/evidence" },
   { label: "Methodology", to: "/methodology" },
-  { label: "About ElectraWatch", to: "/about" },
+  { label: "About BallotWatch", to: "/about" },
 ];
 
 const observerLinks = [

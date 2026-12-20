@@ -84,7 +84,7 @@ export default function Methodology() {
       <section className="methodology-hero">
         <div className="container methodology-hero-inner">
           <div className="methodology-hero-copy">
-            <SectionLabel>THE ELECTRAWATCH STANDARD</SectionLabel>
+            <SectionLabel>THE BALLOTWATCH STANDARD</SectionLabel>
 
             <h1>
               Evidence first.
@@ -93,7 +93,7 @@ export default function Methodology() {
             </h1>
 
             <p>
-              ElectraWatch International is an independent election-tracking
+              BallotWatch International is an independent election-tracking
               initiative built around traceable information, structured
               review, and responsible publication. Our approach separates
               submitted information from verified records and published
@@ -284,7 +284,7 @@ export default function Methodology() {
               </h2>
 
               <p>
-                ElectraWatch distinguishes between recorded information,
+                BallotWatch distinguishes between recorded information,
                 reviewed results, and conclusions supported by available
                 evidence. Verification of a submitted record does not
                 independently establish that no electoral irregularities

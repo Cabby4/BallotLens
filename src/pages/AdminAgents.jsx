@@ -199,7 +199,7 @@ export default function AdminAgents() {
         <Link to="/admin/dashboard" className="admin-agents-brand">
           <span className="admin-agents-brand-mark">E</span>
           <span>
-            <strong>ElectraWatch</strong>
+            <strong>BallotWatch</strong>
             <small>ADMINISTRATION</small>
           </span>
         </Link>
@@ -499,7 +499,7 @@ export default function AdminAgents() {
               accounts
             </span>
             <span>
-              ElectraWatch · Elections. Evidence. Accountability.
+              BallotWatch · Elections. Evidence. Accountability.
             </span>
           </footer>
         </section>

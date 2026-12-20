@@ -142,7 +142,7 @@ function ElectionSummary({ election, totalVotes }) {
       <article className="results-overview-card">
         <span>Candidates listed</span>
         <strong>{formatNumber(election.candidates.length)}</strong>
-        <small>From the published API response</small>
+        <small>From the published data response</small>
       </article>
     </div>
   );
@@ -328,7 +328,7 @@ export default function Results() {
           <div className="results-hero-grid">
             <div>
               <span className="results-eyebrow">
-                ELECTRAWATCH INTERNATIONAL
+                BALLOTWATCH INTERNATIONAL
               </span>
 
               <h1>Live Election Results</h1>
@@ -355,7 +355,7 @@ export default function Results() {
               <strong>Every result deserves evidence.</strong>
               <span>
                 Candidate totals are calculated from records returned by
-                the ElectraWatch public-results API.
+                the BalllotWatch public-results data gotten directly from the polling units.
               </span>
             </div>
           </div>
@@ -452,7 +452,7 @@ export default function Results() {
             <h2>No published results yet</h2>
             <p>
               Candidate cards will appear when verified results are
-              published and returned by the public-results API.
+              published and returned by the public-results data.
             </p>
           </div>
         )}
@@ -479,9 +479,9 @@ export default function Results() {
                 </div>
 
                 <div className="results-election-heading-mark">
-                  <span>BL</span>
+                  <span>BW</span>
                   <div>
-                    <strong>ElectraWatch</strong>
+                    <strong>BallotWatch</strong>
                     <small>Evidence-led results</small>
                   </div>
                 </div>
@@ -514,10 +514,7 @@ export default function Results() {
                 <strong>Understanding these figures</strong>
                 <p>
                   Percentages are calculated from the candidate vote
-                  totals returned for this election. They should not be
-                  treated as official national vote shares unless the API
-                  includes complete, comparable records for the relevant
-                  election. Polling-unit coverage counts distinct units
+                  totals returned for this election. Polling-unit coverage counts distinct units
                   represented in the returned records.
                 </p>
               </div>
@@ -541,7 +538,7 @@ export default function Results() {
               </span>
             </div>
             <span className="results-evidence-label">
-              ElectraWatch International
+             BallotWatch International
             </span>
           </footer>
         )}
