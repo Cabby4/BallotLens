@@ -37,24 +37,38 @@ import AdminCandidateResults from "./pages/AdminCandidateResults";
 function AppContent() {
   const { pathname } = useLocation();
 
+  // Agent workspace routes
   const isAgentWorkspace =
     pathname === "/agent/dashboard" ||
     pathname.startsWith("/agent/");
 
+  // Admin routes
   const isAdminPage = pathname.startsWith("/admin/");
+
+  // Public homepage
   const isHomePage = pathname === "/";
 
-  const showPublicHeader = !isAgentWorkspace && !isAdminPage;
-  const showPublicFooter = !isAgentWorkspace && !isAdminPage;
+  // Standalone election analytics dashboard
+  const isElectionDashboard = pathname === "/elections";
+
+  // Control shared public header and footer visibility
+  const showPublicHeader =
+    !isAgentWorkspace &&
+    !isAdminPage &&
+    !isElectionDashboard;
+
+  const showPublicFooter =
+    !isAgentWorkspace &&
+    !isAdminPage &&
+    !isElectionDashboard;
 
   return (
     <>
       <ScrollToHash />
 
-   {/* Shared public header */}
-   
-      {showPublicHeader &&
-        (isHomePage ? (
+      {/* Shared public header */}
+      {showPublicHeader && (
+        isHomePage ? (
           <div className="home-header-overlay">
             <Header />
           </div>
@@ -62,7 +76,8 @@ function AppContent() {
           <div className="public-header-shell">
             <Header />
           </div>
-        ))}
+        )
+      )}
 
       <Routes>
         {/* Public pages */}
@@ -74,12 +89,24 @@ function AppContent() {
         <Route path="/results" element={<Results />} />
 
         {/* Observer portal */}
-        <Route path="/observer/signup" element={<ObserverSignup />} />
-        <Route path="/observer/login" element={<ObserverLogin />} />
+        <Route
+          path="/observer/signup"
+          element={<ObserverSignup />}
+        />
+        <Route
+          path="/observer/login"
+          element={<ObserverLogin />}
+        />
 
         {/* Password reset */}
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
 
         {/* Agent workspace */}
         <Route
@@ -126,7 +153,7 @@ function AppContent() {
         />
       </Routes>
 
-      {/* Public footer */}
+      {/* Shared public footer */}
       {showPublicFooter && <Footer />}
     </>
   );

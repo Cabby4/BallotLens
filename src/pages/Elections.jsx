@@ -299,7 +299,7 @@ export default function Elections() {
       <aside className="analytics-sidebar">
         <Link to="/" className="analytics-brand">
           <img
-            src="/ballotlens-international-logo.png"
+            src="/MainLogo8.jpeg"
             alt=""
             className="analytics-brand-logo"
           />
