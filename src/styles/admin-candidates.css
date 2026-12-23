@@ -834,3 +834,39 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Candidate and party avatars */
+.candidate-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  overflow: hidden;
+}
+
+.candidate-avatar--party {
+  border-radius: 12px;
+}
+
+/* Candidate photo preview in the modal */
+.candidate-photo-preview {
+  margin-bottom: 18px;
+}
+
+.candidate-photo-preview p {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.candidate-photo-preview .candidate-avatar {
+  width: 110px;
+  height: 110px;
+  min-width: 110px;
+  border: 2px solid #d8b15d;
+}
